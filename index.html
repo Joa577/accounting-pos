@@ -262,7 +262,7 @@
 
     <section id="panel-reports" class="tab-panel">
       <div class="card">
-        <div class="card-title"><span>ملخص المبيعات والذمم</span><button type="button" class="btn btn-success btn-sm" data-action="export-json">تصدير JSON</button></div>
+        <div class="card-title"><span>ملخص المبيعات والذمم</span><button type="button" class="btn btn-success btn-sm" data-action="export-json">تصدير نسخة JSON</button></div>
         <div id="reports-summary"></div>
       </div>
     </section>
@@ -270,36 +270,36 @@
     <section id="panel-settings" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <div class="card-title"><span>بيانات الشركة والشعار</span></div>
+          <div class="card-title"><span>بيانات الشركة والتحويل والشعار</span></div>
           <div class="form-group"><label class="form-label">اسم الشركة</label><input type="text" id="set-name" class="input" /></div>
           <div class="form-row">
             <div class="form-group"><label class="form-label">الفرع</label><input type="text" id="set-branch" class="input" /></div>
-            <div class="form-group"><label class="form-label">الرقم الضريبي</label><input type="text" id="set-taxno" class="input" /></div>
+            <div class="form-group"><label class="form-label">الهاتف</label><input type="text" id="set-phone" class="input" /></div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label">الهاتف</label><input type="text" id="set-phone" class="input" /></div>
             <div class="form-group"><label class="form-label">العملة</label><input type="text" id="set-currency" class="input" /></div>
+            <div class="form-group"><label class="form-label">العنوان</label><input type="text" id="set-address" class="input" /></div>
           </div>
-          <div class="form-group"><label class="form-label">العنوان</label><input type="text" id="set-address" class="input" /></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">اسم الحساب للتحويل</label><input type="text" id="set-bank-name" class="input" placeholder="مثال: علي عبد اللطيف / بنك مصر" /></div>
+            <div class="form-group"><label class="form-label">رقم الحساب للتحويل</label><input type="text" id="set-bank-acc" class="input num" placeholder="مثال: 1234567890" /></div>
+          </div>
           <div class="form-group"><label class="form-label">رفع شعار</label><input type="file" id="logo-file" accept="image/*" class="input" /></div>
           <button type="button" class="btn btn-primary btn-block" data-action="save-settings">حفظ الإعدادات</button>
         </div>
         <div class="card">
-          <div class="card-title"><span>تعديل نصوص الفاتورة الافتراضية</span></div>
+          <div class="card-title"><span>نصوص الفاتورة والنسخة الاحتياطية</span></div>
           <div class="form-group"><label class="form-label">عنوان الفاتورة</label><input type="text" id="inv-title" class="input" /></div>
-          <div class="form-row">
-            <div class="form-group"><label class="form-label">اسم الكاشير الافتراضي</label><input type="text" id="inv-cashier" class="input" /></div>
-            <div class="form-group"><label class="form-label">هاتف/موقع الدعم</label><input type="text" id="inv-support" class="input" /></div>
-          </div>
           <div class="form-group"><label class="form-label">رسالة الشكر</label><input type="text" id="inv-thanks" class="input" /></div>
-          <div class="form-group"><label class="form-label">شروط الاستبدال والاسترجاع</label><input type="text" id="inv-terms" class="input" /></div>
           <div class="form-row">
             <div class="form-group"><label class="form-label">تسمية التوقيع الأول</label><input type="text" id="inv-sig1" class="input" /></div>
             <div class="form-group"><label class="form-label">تسمية التوقيع الثاني</label><input type="text" id="inv-sig2" class="input" /></div>
           </div>
           <button type="button" class="btn btn-success btn-block" data-action="save-inv-texts">حفظ نصوص الفاتورة</button>
-          <hr class="mt-2 mb-2" />
-          <label class="btn btn-soft btn-block" style="cursor:pointer;"><span>استعادة نسخة احتياطية JSON</span><input type="file" id="json-file" accept=".json,application/json" style="display:none;" /></label>
+          <div class="flex-row mt-2">
+            <button type="button" class="btn btn-soft" style="flex:1;" data-action="export-json">تصدير نسخة احتياطية JSON</button>
+            <label class="btn btn-soft" style="flex:1;cursor:pointer;"><span>استعادة نسخة JSON</span><input type="file" id="json-file" accept=".json,application/json" style="display:none;" /></label>
+          </div>
         </div>
       </div>
     </section>
@@ -324,21 +324,22 @@
 
   <div id="modal-invoice" class="modal-backdrop"><div class="modal modal-lg"><div class="modal-header"><span>معاينة الفاتورة</span><button type="button" class="close-x" data-close="modal-invoice">✕</button></div><div class="modal-body" id="invoice-preview"></div><div class="modal-footer"><button type="button" class="btn btn-soft" data-action="open-inv-editor">تعديل نصوص هذه الفاتورة</button><button type="button" class="btn btn-primary" data-action="print-a4">طباعة A4</button><button type="button" class="btn btn-success" data-action="print-80">طباعة 80mm</button></div></div></div>
 
-  <div id="modal-inv-edit" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل نصوص الفاتورة الحالية</span><button type="button" class="close-x" data-close="modal-inv-edit">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">عنوان الفاتورة</label><input type="text" id="edit-inv-title" class="input" /></div><div class="form-row"><div class="form-group"><label class="form-label">العميل</label><input type="text" id="edit-inv-customer" class="input" /></div><div class="form-group"><label class="form-label">الكاشير</label><input type="text" id="edit-inv-cashier" class="input" /></div></div><div class="form-group"><label class="form-label">رسالة الشكر</label><input type="text" id="edit-inv-thanks" class="input" /></div><div class="form-group"><label class="form-label">الشروط</label><input type="text" id="edit-inv-terms" class="input" /></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-inv-override">حفظ وتحديث المعاينة</button></div></div></div>
+  <div id="modal-inv-edit" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل نصوص الفاتورة الحالية</span><button type="button" class="close-x" data-close="modal-inv-edit">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">عنوان الفاتورة</label><input type="text" id="edit-inv-title" class="input" /></div><div class="form-group"><label class="form-label">العميل</label><input type="text" id="edit-inv-customer" class="input" /></div><div class="form-row"><div class="form-group"><label class="form-label">اسم الحساب للتحويل</label><input type="text" id="edit-inv-bank-name" class="input" /></div><div class="form-group"><label class="form-label">رقم الحساب للتحويل</label><input type="text" id="edit-inv-bank-acc" class="input num" /></div></div><div class="form-group"><label class="form-label">رسالة الشكر</label><input type="text" id="edit-inv-thanks" class="input" /></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-inv-override">حفظ وتحديث المعاينة</button></div></div></div>
 
   <div id="print-area"></div>
 
   <script>
     (function () {
       'use strict';
-      var KEY = 'pharma_pos_final_v2';
+      var KEY = 'pharma_pos_final_v3';
       var state = {
         settings: {
-          name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي', taxNo: '310123456700003',
+          name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي',
           phone: '01000000000', address: 'القاهرة', currency: 'ج.م', logo: '',
+          bankName: '', bankAccount: '',
           invoiceTexts: {
-            title: 'فاتورة ضريبية مبسطة', cashier: 'أحمد محمد', support: '920012345',
-            thanks: 'شكراً لتعاملكم معنا', terms: 'الأدوية لا ترد ولا تستبدل إلا وفق السياسة الدوائية',
+            title: 'فاتورة مبيعات',
+            thanks: 'شكراً لتعاملكم معنا',
             sig1: 'توقيع المستلم', sig2: 'توقيع البائع'
           }
         },
@@ -382,9 +383,14 @@
           if (raw) {
             var p = JSON.parse(raw);
             state = Object.assign({}, state, p);
+            state.settings = Object.assign({}, {
+              name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي',
+              phone: '01000000000', address: 'القاهرة', currency: 'ج.م', logo: '',
+              bankName: '', bankAccount: ''
+            }, p.settings || {});
             state.settings.invoiceTexts = Object.assign({}, {
-              title: 'فاتورة ضريبية مبسطة', cashier: 'أحمد محمد', support: '920012345',
-              thanks: 'شكراً لتعاملكم معنا', terms: 'الأدوية لا ترد ولا تستبدل إلا وفق السياسة الدوائية',
+              title: 'فاتورة مبيعات',
+              thanks: 'شكراً لتعاملكم معنا',
               sig1: 'توقيع المستلم', sig2: 'توقيع البائع'
             }, (p.settings && p.settings.invoiceTexts) || {});
             return;
@@ -496,7 +502,6 @@
             '<button type="button" class="btn btn-sm btn-soft" data-edit-sale="' + esc(s.id) + '">تعديل القيد</button><button type="button" class="btn btn-sm btn-primary" data-view-sale="' + esc(s.id) + '">عرض/طباعة</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-sale="' + esc(s.id) + '">حذف</button></div></div>';
         }).join('') || '<div class="empty">لا توجد فواتير معتمدة</div>';
 
-        // Inventory with Edit/Delete for Drugs & Batches
         var invQ = (byId('inv-search').value || '').toLowerCase().trim();
         byId('inventory-grid').innerHTML = state.drugs.filter(function (d) {
           return d.name.toLowerCase().indexOf(invQ) !== -1 || (d.sci || '').toLowerCase().indexOf(invQ) !== -1;
@@ -547,29 +552,35 @@
         var salSum = state.sales.reduce(function (a, b) { return a + Number(b.total || 0); }, 0);
         byId('reports-summary').innerHTML = '<div>المبيعات: <b>' + fmt(salSum) + '</b> • المشتريات: <b>' + fmt(purSum) + '</b> • المرتجعات: <b>' + fmt(retSum) + '</b> • ذمم العملاء: <b>' + fmt(custDue) + '</b></div>';
 
-        byId('set-name').value = state.settings.name; byId('set-branch').value = state.settings.branch; byId('set-taxno').value = state.settings.taxNo;
+        byId('set-name').value = state.settings.name; byId('set-branch').value = state.settings.branch;
         byId('set-phone').value = state.settings.phone; byId('set-currency').value = state.settings.currency; byId('set-address').value = state.settings.address;
+        byId('set-bank-name').value = state.settings.bankName || ''; byId('set-bank-acc').value = state.settings.bankAccount || '';
         var t = state.settings.invoiceTexts;
-        byId('inv-title').value = t.title; byId('inv-cashier').value = t.cashier; byId('inv-support').value = t.support;
-        byId('inv-thanks').value = t.thanks; byId('inv-terms').value = t.terms; byId('inv-sig1').value = t.sig1; byId('inv-sig2').value = t.sig2;
+        byId('inv-title').value = t.title; byId('inv-thanks').value = t.thanks; byId('inv-sig1').value = t.sig1; byId('inv-sig2').value = t.sig2;
       }
 
       function buildInvoice(inv, mode) {
         var def = state.settings.invoiceTexts, ov = inv.override || {};
-        var title = ov.title || def.title, customer = ov.customer || inv.customerName, cashier = ov.cashier || def.cashier;
-        var thanks = ov.thanks || def.thanks, terms = ov.terms || def.terms, rem = Number(inv.remaining || 0);
+        var title = ov.title || def.title, customer = ov.customer || inv.customerName;
+        var bankName = ov.bankName != null ? ov.bankName : (state.settings.bankName || '');
+        var bankAcc = ov.bankAccount != null ? ov.bankAccount : (state.settings.bankAccount || '');
+        var thanks = ov.thanks || def.thanks, rem = Number(inv.remaining || 0);
         var rows = inv.items.map(function (it, i) {
           return '<tr><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + (i + 1) + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + esc(it.name) + '</td>' +
             '<td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + it.qty + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + Number(it.price).toFixed(2) + '</td>' +
             '<td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:left;">' + (it.qty * it.price).toFixed(2) + '</td></tr>';
         }).join('');
+        var bankBox = (bankName || bankAcc)
+          ? '<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:6px 8px;border-radius:6px;font-size:11px;margin-bottom:8px;">تحويل: <b>' + esc(bankName) + '</b> • رقم الحساب: <b class="num">' + esc(bankAcc) + '</b></div>'
+          : '';
         return '<div class="' + (mode === 'a4' ? 'inv-a4' : 'inv-80') + '" style="background:#fff;color:#0f172a;padding:14px;border:1px solid #cbd5e1;border-radius:8px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1e40af;padding-bottom:8px;margin-bottom:10px;"><div><h3 style="color:#1e40af;">' + esc(state.settings.name) + '</h3><div style="font-size:11px;">' + esc(state.settings.branch) + ' | ضريبي: ' + esc(state.settings.taxNo) + '</div></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1e40af;padding-bottom:8px;margin-bottom:10px;"><div><h3 style="color:#1e40af;">' + esc(state.settings.name) + '</h3><div style="font-size:11px;">' + esc(state.settings.branch) + ' | ' + esc(state.settings.phone) + '</div></div>' +
           '<div style="display:flex;align-items:center;gap:10px;">' + buildPaymentStamp(inv) + '<div style="text-align:left;"><b>' + esc(title) + '</b><div style="font-size:11px;">رقم: ' + esc(inv.number) + ' | تاريخ: ' + esc(inv.date) + '</div></div></div></div>' +
-          '<div style="background:#f8fafc;padding:7px;border-radius:6px;font-size:11px;margin-bottom:10px;display:flex;justify-content:space-between;"><span>العميل: <b>' + esc(customer) + '</b></span><span>الكاشير: <b>' + esc(cashier) + '</b></span></div>' +
+          '<div style="background:#f8fafc;padding:7px;border-radius:6px;font-size:11px;margin-bottom:8px;">العميل: <b>' + esc(customer) + '</b></div>' +
+          bankBox +
           '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;"><thead><tr style="background:#1e40af;color:#fff;"><th style="padding:5px;">#</th><th style="padding:5px;">الصنف</th><th style="padding:5px;">الكمية</th><th style="padding:5px;">السعر</th><th style="padding:5px;">الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:12px;"><div>الإجمالي: <b>' + fmt(inv.total) + '</b></div><div>المدفوع: <b style="color:#15803d;">' + fmt(inv.paid) + '</b></div><div>المتبقي: <b style="color:#b45309;">' + fmt(rem) + '</b></div></div>' + buildQrSvg(inv) + '</div>' +
-          '<div style="margin-top:10px;border-top:1px dashed #64748b;padding-top:8px;font-size:11px;"><b>' + esc(thanks) + '</b><div>' + esc(terms) + '</div><div style="display:flex;justify-content:space-between;margin-top:12px;"><span>' + esc(def.sig1) + ': ............</span><span>' + esc(def.sig2) + ': ............</span></div></div></div>';
+          '<div style="margin-top:10px;border-top:1px dashed #64748b;padding-top:8px;font-size:11px;"><b>' + esc(thanks) + '</b><div style="display:flex;justify-content:space-between;margin-top:12px;"><span>' + esc(def.sig1) + ': ............</span><span>' + esc(def.sig2) + ': ............</span></div></div></div>';
       }
 
       function createSaleFromPayload(p, isDraft) {
@@ -593,62 +604,20 @@
           if (tab) { document.querySelectorAll('.tab-panel').forEach(function (x) { x.classList.remove('active'); }); document.querySelectorAll('.nav-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === tab); }); byId('panel-' + tab).classList.add('active'); renderAll(); return; }
           var closeId = btn.getAttribute('data-close'); if (closeId) { byId(closeId).classList.remove('open'); return; }
 
-          // Drug Edit / Delete
           var editDrugId = btn.getAttribute('data-edit-drug');
-          if (editDrugId) {
-            var dgE = state.drugs.find(function (x) { return x.id === editDrugId; }); if (!dgE) return;
-            byId('edrug-id').value = dgE.id; byId('edrug-name').value = dgE.name; byId('edrug-sci').value = dgE.sci || '';
-            byId('edrug-cost').value = Number(dgE.cost || 0); byId('edrug-price').value = Number(dgE.price || 0);
-            byId('modal-edit-drug').classList.add('open'); return;
-          }
+          if (editDrugId) { var dgE = state.drugs.find(function (x) { return x.id === editDrugId; }); if (!dgE) return; byId('edrug-id').value = dgE.id; byId('edrug-name').value = dgE.name; byId('edrug-sci').value = dgE.sci || ''; byId('edrug-cost').value = Number(dgE.cost || 0); byId('edrug-price').value = Number(dgE.price || 0); byId('modal-edit-drug').classList.add('open'); return; }
           var delDrugId = btn.getAttribute('data-del-drug');
-          if (delDrugId) {
-            confirmAction('هل أنت متأكد من حذف هذا الدواء وجميع تشغيلاته؟', function () {
-              state.drugs = state.drugs.filter(function (x) { return x.id !== delDrugId; });
-              state.batches = state.batches.filter(function (b) { return b.drugId !== delDrugId; });
-              cart = cart.filter(function (c) { return c.drugId !== delDrugId; });
-              save(); renderAll(); toast('تم حذف الدواء');
-            });
-            return;
-          }
+          if (delDrugId) { confirmAction('هل أنت متأكد من حذف هذا الدواء وجميع تشغيلاته؟', function () { state.drugs = state.drugs.filter(function (x) { return x.id !== delDrugId; }); state.batches = state.batches.filter(function (b) { return b.drugId !== delDrugId; }); cart = cart.filter(function (c) { return c.drugId !== delDrugId; }); save(); renderAll(); toast('تم حذف الدواء'); }); return; }
 
-          // Batch Edit / Delete
           var editBatchId = btn.getAttribute('data-edit-batch');
-          if (editBatchId) {
-            var bE = state.batches.find(function (x) { return x.id === editBatchId; }); if (!bE) return;
-            byId('ebatch-id').value = bE.id; byId('ebatch-no').value = bE.batchNo; byId('ebatch-exp').value = bE.expiryDate; byId('ebatch-qty').value = Number(bE.qty || 0);
-            byId('modal-edit-batch').classList.add('open'); return;
-          }
+          if (editBatchId) { var bE = state.batches.find(function (x) { return x.id === editBatchId; }); if (!bE) return; byId('ebatch-id').value = bE.id; byId('ebatch-no').value = bE.batchNo; byId('ebatch-exp').value = bE.expiryDate; byId('ebatch-qty').value = Number(bE.qty || 0); byId('modal-edit-batch').classList.add('open'); return; }
           var delBatchId = btn.getAttribute('data-del-batch');
-          if (delBatchId) {
-            confirmAction('هل أنت متأكد من حذف هذه التشغيلة؟', function () {
-              state.batches = state.batches.filter(function (b) { return b.id !== delBatchId; });
-              save(); renderAll(); toast('تم حذف التشغيلة');
-            });
-            return;
-          }
+          if (delBatchId) { confirmAction('هل أنت متأكد من حذف هذه التشغيلة؟', function () { state.batches = state.batches.filter(function (b) { return b.id !== delBatchId; }); save(); renderAll(); toast('تم حذف التشغيلة'); }); return; }
 
-          // Party Edit / Delete
           var editParty = btn.getAttribute('data-edit-party');
-          if (editParty) {
-            var parts = editParty.split(':'), kind = parts[0], id = parts[1];
-            var list = kind === 'customer' ? state.customers : state.suppliers;
-            var pObj = list.find(function (x) { return x.id === id; }); if (!pObj) return;
-            byId('party-kind').value = kind; byId('party-id').value = id;
-            byId('party-title').textContent = kind === 'customer' ? 'تعديل عميل' : 'تعديل مورد';
-            byId('party-name').value = pObj.name; byId('party-phone').value = pObj.phone || ''; byId('party-addr').value = pObj.address || '';
-            byId('modal-party').classList.add('open'); return;
-          }
+          if (editParty) { var parts = editParty.split(':'), kind = parts[0], id = parts[1]; var list = kind === 'customer' ? state.customers : state.suppliers; var pObj = list.find(function (x) { return x.id === id; }); if (!pObj) return; byId('party-kind').value = kind; byId('party-id').value = id; byId('party-title').textContent = kind === 'customer' ? 'تعديل عميل' : 'تعديل مورد'; byId('party-name').value = pObj.name; byId('party-phone').value = pObj.phone || ''; byId('party-addr').value = pObj.address || ''; byId('modal-party').classList.add('open'); return; }
           var delParty = btn.getAttribute('data-del-party');
-          if (delParty) {
-            var parts2 = delParty.split(':'), kind2 = parts2[0], id2 = parts2[1];
-            confirmAction('هل أنت متأكد من الحذف؟', function () {
-              if (kind2 === 'customer') state.customers = state.customers.filter(function (x) { return x.id !== id2; });
-              else state.suppliers = state.suppliers.filter(function (x) { return x.id !== id2; });
-              save(); renderAll(); toast('تم الحذف');
-            });
-            return;
-          }
+          if (delParty) { var parts2 = delParty.split(':'), kind2 = parts2[0], id2 = parts2[1]; confirmAction('هل أنت متأكد من الحذف؟', function () { if (kind2 === 'customer') state.customers = state.customers.filter(function (x) { return x.id !== id2; }); else state.suppliers = state.suppliers.filter(function (x) { return x.id !== id2; }); save(); renderAll(); toast('تم الحذف'); }); return; }
 
           var addDrug = btn.getAttribute('data-add-drug');
           if (addDrug) { var d = state.drugs.find(function (x) { return x.id === addDrug; }); if (!d || drugStock(d.id) <= 0) { toast('لا يوجد رصيد صالح (FEFO)', 'err'); return; } var ex = cart.find(function (x) { return x.drugId === d.id; }); if (ex) { if (ex.qty + 1 > drugStock(d.id)) { toast('تجاوزت الرصيد المتاح', 'err'); return; } ex.qty++; } else cart.push({ drugId: d.id, name: d.name, price: Number(d.price), qty: 1 }); renderAll(); return; }
@@ -697,10 +666,10 @@
           else if (act === 'save-edit-sale') { var sE = state.sales.find(function (x) { return x.id === byId('esale-id').value; }); if (!sE) return; if (sE.batchesUsed && sE.batchesUsed.length) sE.batchesUsed.forEach(function (bu) { restoreBatchQty(bu.batchId, bu.drugId, bu.qty); }); else (sE.items || []).forEach(function (it) { restoreBatchQty('', it.drugId, it.qty); }); var newBatchesUsed = []; for (var k = 0; k < editSaleDraftItems.length; k++) { var cRes = consumeFEFO(editSaleDraftItems[k].drugId, editSaleDraftItems[k].qty); if (!cRes.ok) { (sE.batchesUsed || []).forEach(function (bu) { var bR = state.batches.find(function (x) { return x.id === bu.batchId; }); if (bR) bR.qty = Math.max(0, Number(bR.qty) - Number(bu.qty)); }); toast(cRes.error, 'err'); return; } newBatchesUsed = newBatchesUsed.concat(cRes.used); } var subE = editSaleDraftItems.reduce(function (a, b) { return a + Number(b.qty) * Number(b.price); }, 0), discE = Math.max(0, Number(byId('esale-discount').value || 0)), taxRateE = Math.max(0, Number(byId('esale-tax-rate').value || 0)), taxE = Math.max(0, (subE - discE) * (taxRateE / 100)), totalE = Math.max(0, subE - discE + taxE), paidE = Math.min(totalE, Math.max(0, Number(byId('esale-paid').value || 0))); sE.items = JSON.parse(JSON.stringify(editSaleDraftItems)); sE.batchesUsed = newBatchesUsed; sE.subtotal = subE; sE.discount = discE; sE.taxRate = taxRateE; sE.tax = taxE; sE.total = totalE; sE.paid = paidE; sE.remaining = Math.max(0, totalE - paidE); sE.dueDate = byId('esale-due').value || ''; save(); byId('modal-edit-sale').classList.remove('open'); renderAll(); toast('تم تعديل الفاتورة'); }
           else if (act === 'save-purchase-return') { var bat = state.batches.find(function (x) { return x.id === byId('ret-batch').value; }), rQty = Number(byId('ret-qty').value || 0); if (!bat || rQty <= 0 || rQty > bat.qty) { toast('كمية المرتجع غير صالحة', 'err'); return; } bat.qty = Number(bat.qty) - rQty; var drg2 = state.drugs.find(function (x) { return x.id === bat.drugId; }); state.purchaseReturns.push({ id: uid('ret'), supplierId: byId('ret-sup').value, batchNo: bat.batchNo, qty: rQty, total: rQty * (drg2 ? drg2.cost : 0), reason: byId('ret-reason').value.trim(), date: today() }); save(); renderAll(); toast('تم اعتماد المرتجع'); }
           else if (act === 'confirm-pay') { var amt = Number(byId('pay-amount').value || 0), sale = state.sales.find(function (x) { return x.id === byId('pay-ref-id').value; }); if (!sale || amt <= 0) { toast('أدخل مبلغاً صحيحاً', 'err'); return; } var take = Math.min(amt, Number(sale.remaining || 0)); sale.paid = Number(sale.paid || 0) + take; sale.remaining = Math.max(0, Number(sale.total || 0) - sale.paid); if (byId('pay-next-due').value) sale.dueDate = byId('pay-next-due').value; state.payments.push({ id: uid('pay'), kind: 'sale', refId: sale.id, amount: take, date: today(), note: byId('pay-note').value.trim() }); save(); byId('modal-pay').classList.remove('open'); renderAll(); toast('تم تسجيل الدفعة'); }
-          else if (act === 'open-inv-editor') { if (!activeInv) return; var ov = activeInv.override || {}, def = state.settings.invoiceTexts; byId('edit-inv-title').value = ov.title || def.title; byId('edit-inv-customer').value = ov.customer || activeInv.customerName; byId('edit-inv-cashier').value = ov.cashier || def.cashier; byId('edit-inv-thanks').value = ov.thanks || def.thanks; byId('edit-inv-terms').value = ov.terms || def.terms; byId('modal-inv-edit').classList.add('open'); }
-          else if (act === 'save-inv-override') { if (!activeInv) return; activeInv.override = { title: byId('edit-inv-title').value.trim(), customer: byId('edit-inv-customer').value.trim(), cashier: byId('edit-inv-cashier').value.trim(), thanks: byId('edit-inv-thanks').value.trim(), terms: byId('edit-inv-terms').value.trim() }; save(); byId('modal-inv-edit').classList.remove('open'); byId('invoice-preview').innerHTML = buildInvoice(activeInv, 'a4'); toast('تم تحديث نصوص الفاتورة'); }
-          else if (act === 'save-settings') { state.settings.name = byId('set-name').value.trim() || state.settings.name; state.settings.branch = byId('set-branch').value.trim(); state.settings.taxNo = byId('set-taxno').value.trim(); state.settings.phone = byId('set-phone').value.trim(); state.settings.currency = byId('set-currency').value.trim() || 'ج.م'; state.settings.address = byId('set-address').value.trim(); save(); renderAll(); toast('تم حفظ الإعدادات'); }
-          else if (act === 'save-inv-texts') { state.settings.invoiceTexts = { title: byId('inv-title').value.trim(), cashier: byId('inv-cashier').value.trim(), support: byId('inv-support').value.trim(), thanks: byId('inv-thanks').value.trim(), terms: byId('inv-terms').value.trim(), sig1: byId('inv-sig1').value.trim(), sig2: byId('inv-sig2').value.trim() }; save(); renderAll(); toast('تم حفظ نصوص الفاتورة'); }
+          else if (act === 'open-inv-editor') { if (!activeInv) return; var ov = activeInv.override || {}, def = state.settings.invoiceTexts; byId('edit-inv-title').value = ov.title || def.title; byId('edit-inv-customer').value = ov.customer || activeInv.customerName; byId('edit-inv-bank-name').value = ov.bankName != null ? ov.bankName : (state.settings.bankName || ''); byId('edit-inv-bank-acc').value = ov.bankAccount != null ? ov.bankAccount : (state.settings.bankAccount || ''); byId('edit-inv-thanks').value = ov.thanks || def.thanks; byId('modal-inv-edit').classList.add('open'); }
+          else if (act === 'save-inv-override') { if (!activeInv) return; activeInv.override = { title: byId('edit-inv-title').value.trim(), customer: byId('edit-inv-customer').value.trim(), bankName: byId('edit-inv-bank-name').value.trim(), bankAccount: byId('edit-inv-bank-acc').value.trim(), thanks: byId('edit-inv-thanks').value.trim() }; save(); byId('modal-inv-edit').classList.remove('open'); byId('invoice-preview').innerHTML = buildInvoice(activeInv, 'a4'); toast('تم تحديث نصوص الفاتورة'); }
+          else if (act === 'save-settings') { state.settings.name = byId('set-name').value.trim() || state.settings.name; state.settings.branch = byId('set-branch').value.trim(); state.settings.phone = byId('set-phone').value.trim(); state.settings.currency = byId('set-currency').value.trim() || 'ج.م'; state.settings.address = byId('set-address').value.trim(); state.settings.bankName = byId('set-bank-name').value.trim(); state.settings.bankAccount = byId('set-bank-acc').value.trim(); save(); renderAll(); toast('تم حفظ الإعدادات'); }
+          else if (act === 'save-inv-texts') { state.settings.invoiceTexts = { title: byId('inv-title').value.trim(), thanks: byId('inv-thanks').value.trim(), sig1: byId('inv-sig1').value.trim(), sig2: byId('inv-sig2').value.trim() }; save(); renderAll(); toast('تم حفظ نصوص الفاتورة'); }
           else if (act === 'print-a4' || act === 'print-80') { if (!activeInv) return; byId('print-area').innerHTML = buildInvoice(activeInv, act === 'print-a4' ? 'a4' : '80mm'); window.print(); }
           else if (act === 'export-json') { var b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = 'pharma_backup_' + today() + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); }
         });
