@@ -7,7 +7,7 @@
   <title>نظام الأدوية المحاسبي ونقطة البيع</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e40af'/%3E%3Crect x='22' y='16' width='56' height='68' rx='8' fill='%23ffffff'/%3E%3Crect x='30' y='24' width='40' height='16' rx='4' fill='%23dbeafe' stroke='%231e40af' stroke-width='2'/%3E%3Ccircle cx='35' cy='52' r='4.5' fill='%231e40af'/%3E%3Ccircle cx='50' cy='52' r='4.5' fill='%231e40af'/%3E%3Ccircle cx='65' cy='52' r='4.5' fill='%231e40af'/%3E%3Ccircle cx='35' cy='66' r='4.5' fill='%231e40af'/%3E%3Ccircle cx='50' cy='66' r='4.5' fill='%231e40af'/%3E%3Crect x='60' y='61.5' width='10' height='13' rx='3' fill='%2315803d'/%3E%3C/svg%3E" />
-
+<link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
       --base-font: 15px; --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc; --border: #e2e8f0;
@@ -640,7 +640,10 @@
       }
 
       document.addEventListener('DOMContentLoaded', function () {
-        load(); renderAll();
+        load(); if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function () {});
+}
+ renderAll();
         document.addEventListener('click', function (ev) {
           var dayEl = ev.target.closest('[data-chart-day]');
           if (dayEl) { selectedChartDay = dayEl.getAttribute('data-chart-day'); renderReports(); return; }
