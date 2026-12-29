@@ -51,7 +51,7 @@
     .kpi { background: var(--surface); border: 1px solid var(--border); border-right: 4px solid var(--primary); border-radius: var(--radius); padding: 0.85rem; }
     .kpi.ok { border-right-color: var(--success); } .kpi.warn { border-right-color: var(--warning); } .kpi.err { border-right-color: var(--danger); }
     .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
-    .kpi-val { font-size: 1.2rem; font-weight: 800; margin-top: 0.2rem; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 0.2rem; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
     @media (min-width: 920px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
@@ -72,7 +72,7 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 500px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 520px; }
     th, td { padding: 0.5rem; border-bottom: 1px solid var(--border); text-align: right; }
     th { background: var(--surface-alt); color: var(--text-muted); font-size: 0.76rem; }
 
@@ -89,6 +89,12 @@
     .batch-row { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; font-size: 0.78rem; padding: 0.3rem 0; border-top: 1px dashed var(--border); }
     .qty-box { display: inline-flex; align-items: center; gap: 0.25rem; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 0.08rem 0.2rem; }
     .qty-box button { width: 1.45rem; height: 1.45rem; font-weight: 800; border-radius: 4px; background: var(--surface); }
+
+    .chart-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; }
+    .chart-legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.78rem; margin-bottom: 0.5rem; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 4px; }
+    .meter-bar { width: 100%; height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 0.25rem; }
+    .meter-fill { height: 100%; border-radius: 999px; }
 
     .flex-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
     .between { justify-content: space-between; }
@@ -260,10 +266,55 @@
       <div id="suppliers-grid" class="grid-cards"></div>
     </section>
 
+    <!-- Interactive Reports Tab -->
     <section id="panel-reports" class="tab-panel">
       <div class="card">
-        <div class="card-title"><span>ملخص المبيعات والذمم</span><button type="button" class="btn btn-success btn-sm" data-action="export-json">تصدير نسخة JSON</button></div>
-        <div id="reports-summary"></div>
+        <div class="card-title">
+          <span>التقارير التفاعلية والأرباح</span>
+          <div class="flex-row">
+            <select id="rep-range" class="select" style="width:auto;">
+              <option value="all">كل الفترات</option>
+              <option value="today">اليوم</option>
+              <option value="7d" selected>آخر 7 أيام</option>
+              <option value="30d">آخر 30 يوماً</option>
+              <option value="custom">مخصص</option>
+            </select>
+            <input type="date" id="rep-from" class="input" style="width:auto;display:none;" />
+            <input type="date" id="rep-to" class="input" style="width:auto;display:none;" />
+            <button type="button" class="btn btn-soft btn-sm" data-action="export-csv">تصدير CSV</button>
+            <button type="button" class="btn btn-success btn-sm" data-action="export-json">تصدير JSON</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">إجمالي المبيعات (الفترة)</div><div class="kpi-val pri-txt num" id="rep-sales">0.00</div></div>
+          <div class="kpi ok"><div class="kpi-label">صافي الأرباح (الفترة)</div><div class="kpi-val ok-txt num" id="rep-profit">0.00</div></div>
+          <div class="kpi warn"><div class="kpi-label">صافي الأرباح (عام / الكل)</div><div class="kpi-val warn-txt num" id="rep-profit-all">0.00</div></div>
+          <div class="kpi err"><div class="kpi-label">هامش الربح</div><div class="kpi-val num" id="rep-margin">0.0%</div></div>
+        </div>
+
+        <div class="chart-box mb-2">
+          <div class="flex-row between mb-2">
+            <strong>مخطط الأرباح والمبيعات الأسبوعي (آخر 7 أيام)</strong>
+            <span class="badge b-info" id="rep-selected-day">انقر على أي عمود للتفاصيل</span>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#2563eb;"></i>المبيعات</span>
+            <span><i class="legend-dot" style="background:#16a34a;"></i>الربح الصافي</span>
+          </div>
+          <div id="rep-weekly-chart"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>تقارير كفاية المخزون (أيام التغطية FEFO)</span></div>
+          <div id="rep-stock-adequacy"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>تقارير كفاية السيولة والصلاحية</span></div>
+          <div id="rep-cash-adequacy"></div>
+        </div>
       </div>
     </section>
 
@@ -307,46 +358,32 @@
 
   <!-- Modals -->
   <div id="modal-drug" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>إضافة دواء</span><button type="button" class="close-x" data-close="modal-drug">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">الاسم التجاري *</label><input type="text" id="drug-name" class="input" /></div><div class="form-group"><label class="form-label">الاسم العلمي / الشكل</label><input type="text" id="drug-sci" class="input" /></div><div class="form-row"><div class="form-group"><label class="form-label">التكلفة</label><input type="number" id="drug-cost" class="input num" step="0.01" /></div><div class="form-group"><label class="form-label">سعر البيع *</label><input type="number" id="drug-price" class="input num" step="0.01" /></div></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-drug">حفظ</button></div></div></div>
-
   <div id="modal-edit-drug" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل بيانات الدواء</span><button type="button" class="close-x" data-close="modal-edit-drug">✕</button></div><div class="modal-body"><input type="hidden" id="edrug-id" /><div class="form-group"><label class="form-label">الاسم التجاري *</label><input type="text" id="edrug-name" class="input" /></div><div class="form-group"><label class="form-label">الاسم العلمي / الشكل</label><input type="text" id="edrug-sci" class="input" /></div><div class="form-row"><div class="form-group"><label class="form-label">التكلفة</label><input type="number" id="edrug-cost" class="input num" step="0.01" /></div><div class="form-group"><label class="form-label">سعر البيع *</label><input type="number" id="edrug-price" class="input num" step="0.01" /></div></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-edit-drug">حفظ التعديل</button></div></div></div>
-
   <div id="modal-batch" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>إضافة تشغيلة</span><button type="button" class="close-x" data-close="modal-batch">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">الدواء</label><select id="batch-drug" class="select"></select></div><div class="form-row"><div class="form-group"><label class="form-label">رقم التشغيلة *</label><input type="text" id="batch-no" class="input" /></div><div class="form-group"><label class="form-label">تاريخ الصلاحية *</label><input type="date" id="batch-exp" class="input" /></div></div><div class="form-group"><label class="form-label">الكمية</label><input type="number" id="batch-qty" class="input num" min="1" value="20" /></div></div><div class="modal-footer"><button type="button" class="btn btn-success" style="flex:1;" data-action="save-batch">حفظ التشغيلة</button></div></div></div>
-
   <div id="modal-edit-batch" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل التشغيلة</span><button type="button" class="close-x" data-close="modal-edit-batch">✕</button></div><div class="modal-body"><input type="hidden" id="ebatch-id" /><div class="form-row"><div class="form-group"><label class="form-label">رقم التشغيلة *</label><input type="text" id="ebatch-no" class="input" /></div><div class="form-group"><label class="form-label">تاريخ الصلاحية *</label><input type="date" id="ebatch-exp" class="input" /></div></div><div class="form-group"><label class="form-label">الكمية</label><input type="number" id="ebatch-qty" class="input num" min="0" /></div></div><div class="modal-footer"><button type="button" class="btn btn-success" style="flex:1;" data-action="save-edit-batch">حفظ التشغيلة</button></div></div></div>
-
   <div id="modal-party" class="modal-backdrop"><div class="modal"><div class="modal-header"><span id="party-title">إضافة</span><button type="button" class="close-x" data-close="modal-party">✕</button></div><div class="modal-body"><input type="hidden" id="party-kind" /><input type="hidden" id="party-id" /><div class="form-group"><label class="form-label">الاسم *</label><input type="text" id="party-name" class="input" /></div><div class="form-group"><label class="form-label">الهاتف</label><input type="text" id="party-phone" class="input" /></div><div class="form-group"><label class="form-label">العنوان</label><input type="text" id="party-addr" class="input" /></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-party">حفظ</button></div></div></div>
-
   <div id="modal-pay" class="modal-backdrop"><div class="modal"><div class="modal-header"><span id="pay-title">تحصيل / سداد</span><button type="button" class="close-x" data-close="modal-pay">✕</button></div><div class="modal-body"><input type="hidden" id="pay-kind" /><input type="hidden" id="pay-ref-id" /><div class="form-group"><label class="form-label">المبلغ</label><input type="number" id="pay-amount" class="input num" min="0.01" step="0.01" /></div><div class="form-group"><label class="form-label">تاريخ المتابعة القادم</label><input type="date" id="pay-next-due" class="input" /></div><div class="form-group"><label class="form-label">ملاحظة</label><input type="text" id="pay-note" class="input" /></div></div><div class="modal-footer"><button type="button" class="btn btn-success" style="flex:1;" data-action="confirm-pay">تأكيد الدفعة</button></div></div></div>
-
   <div id="modal-edit-purchase" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل قيد الشراء</span><button type="button" class="close-x" data-close="modal-edit-purchase">✕</button></div><div class="modal-body"><input type="hidden" id="epur-id" /><div class="form-row"><div class="form-group"><label class="form-label">الكمية المشتراة</label><input type="number" id="epur-qty" class="input num" min="0" /></div><div class="form-group"><label class="form-label">البونص المجاني</label><input type="number" id="epur-bonus" class="input num" min="0" /></div></div><div class="form-row"><div class="form-group"><label class="form-label">سعر الوحدة</label><input type="number" id="epur-cost" class="input num" min="0" step="0.01" /></div><div class="form-group"><label class="form-label">المدفوع للمورد</label><input type="number" id="epur-paid" class="input num" min="0" step="0.01" /></div></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-edit-purchase">حفظ وتعديل التشغيلة والرصيد</button><button type="button" class="btn btn-soft" data-close="modal-edit-purchase">إلغاء</button></div></div></div>
-
   <div id="modal-edit-sale" class="modal-backdrop"><div class="modal modal-lg"><div class="modal-header"><span>تعديل قيد الفاتورة المعتمدة</span><button type="button" class="close-x" data-close="modal-edit-sale">✕</button></div><div class="modal-body"><input type="hidden" id="esale-id" /><div class="table-wrap mb-2"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody id="esale-items-body"></tbody></table></div><div class="form-row"><div class="form-group"><label class="form-label">إضافة صنف للقيد</label><select id="esale-add-drug" class="select"></select></div><div class="form-group" style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-soft btn-block" data-action="esale-add-item">+ إضافة للقيد</button></div></div><div class="form-row"><div class="form-group"><label class="form-label">الخصم</label><input type="number" id="esale-discount" class="input num" min="0" step="0.01" /></div><div class="form-group"><label class="form-label">الضريبة (%)</label><input type="number" id="esale-tax-rate" class="input num" min="0" step="0.5" /></div></div><div class="form-row"><div class="form-group"><label class="form-label">المدفوع</label><input type="number" id="esale-paid" class="input num" min="0" step="0.01" /></div><div class="form-group"><label class="form-label">تاريخ المتابعة</label><input type="date" id="esale-due" class="input" /></div></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-edit-sale">حفظ وتعديل الفاتورة والمخزون</button><button type="button" class="btn btn-soft" data-close="modal-edit-sale">إلغاء</button></div></div></div>
-
   <div id="modal-invoice" class="modal-backdrop"><div class="modal modal-lg"><div class="modal-header"><span>معاينة الفاتورة</span><button type="button" class="close-x" data-close="modal-invoice">✕</button></div><div class="modal-body" id="invoice-preview"></div><div class="modal-footer"><button type="button" class="btn btn-soft" data-action="open-inv-editor">تعديل نصوص هذه الفاتورة</button><button type="button" class="btn btn-primary" data-action="print-a4">طباعة A4</button><button type="button" class="btn btn-success" data-action="print-80">طباعة 80mm</button></div></div></div>
-
   <div id="modal-inv-edit" class="modal-backdrop"><div class="modal"><div class="modal-header"><span>تعديل نصوص الفاتورة الحالية</span><button type="button" class="close-x" data-close="modal-inv-edit">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">عنوان الفاتورة</label><input type="text" id="edit-inv-title" class="input" /></div><div class="form-group"><label class="form-label">العميل</label><input type="text" id="edit-inv-customer" class="input" /></div><div class="form-row"><div class="form-group"><label class="form-label">اسم الحساب للتحويل</label><input type="text" id="edit-inv-bank-name" class="input" /></div><div class="form-group"><label class="form-label">رقم الحساب للتحويل</label><input type="text" id="edit-inv-bank-acc" class="input num" /></div></div><div class="form-group"><label class="form-label">رسالة الشكر</label><input type="text" id="edit-inv-thanks" class="input" /></div></div><div class="modal-footer"><button type="button" class="btn btn-primary" style="flex:1;" data-action="save-inv-override">حفظ وتحديث المعاينة</button></div></div></div>
-
   <div id="print-area"></div>
 
   <script>
     (function () {
       'use strict';
-      var KEY = 'pharma_pos_final_v3';
+      var KEY = 'pharma_pos_final_v4';
       var state = {
         settings: {
           name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي',
           phone: '01000000000', address: 'القاهرة', currency: 'ج.م', logo: '',
           bankName: '', bankAccount: '',
-          invoiceTexts: {
-            title: 'فاتورة مبيعات',
-            thanks: 'شكراً لتعاملكم معنا',
-            sig1: 'توقيع المستلم', sig2: 'توقيع البائع'
-          }
+          invoiceTexts: { title: 'فاتورة مبيعات', thanks: 'شكراً لتعاملكم معنا', sig1: 'توقيع المستلم', sig2: 'توقيع البائع' }
         },
         drugs: [], batches: [], customers: [], suppliers: [],
         drafts: [], sales: [], purchases: [], purchaseReturns: [], payments: []
       };
-      var cart = [], activeInv = null, editSaleDraftItems = [];
+      var cart = [], activeInv = null, editSaleDraftItems = [], selectedChartDay = null;
       var byId = function (id) { return document.getElementById(id); };
       var uid = function (p) { return (p || 'id') + '_' + Date.now() + '_' + Math.floor(Math.random() * 99999); };
       var today = function () { return new Date().toISOString().split('T')[0]; };
@@ -383,16 +420,8 @@
           if (raw) {
             var p = JSON.parse(raw);
             state = Object.assign({}, state, p);
-            state.settings = Object.assign({}, {
-              name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي',
-              phone: '01000000000', address: 'القاهرة', currency: 'ج.م', logo: '',
-              bankName: '', bankAccount: ''
-            }, p.settings || {});
-            state.settings.invoiceTexts = Object.assign({}, {
-              title: 'فاتورة مبيعات',
-              thanks: 'شكراً لتعاملكم معنا',
-              sig1: 'توقيع المستلم', sig2: 'توقيع البائع'
-            }, (p.settings && p.settings.invoiceTexts) || {});
+            state.settings = Object.assign({}, { name: 'مؤسسة الشفاء للأدوية', branch: 'الفرع الرئيسي', phone: '01000000000', address: 'القاهرة', currency: 'ج.م', logo: '', bankName: '', bankAccount: '' }, p.settings || {});
+            state.settings.invoiceTexts = Object.assign({}, { title: 'فاتورة مبيعات', thanks: 'شكراً لتعاملكم معنا', sig1: 'توقيع المستلم', sig2: 'توقيع البائع' }, (p.settings && p.settings.invoiceTexts) || {});
             return;
           }
         } catch (e) {}
@@ -401,21 +430,109 @@
 
       function daysLeft(exp) { return Math.ceil((new Date(exp) - new Date(today())) / 86400000); }
       function drugStock(drugId) {
-        return state.batches.filter(function (b) { return b.drugId === drugId && daysLeft(b.expiryDate) >= 0; })
-          .reduce(function (a, b) { return a + Number(b.qty || 0); }, 0);
+        return state.batches.filter(function (b) { return b.drugId === drugId && daysLeft(b.expiryDate) >= 0; }).reduce(function (a, b) { return a + Number(b.qty || 0); }, 0);
       }
+      function saleProfit(s) {
+        var cogs = (s.items || []).reduce(function (a, it) {
+          var d = state.drugs.find(function (x) { return x.id === it.drugId; });
+          return a + Number(it.qty || 0) * Number(d ? d.cost : 0);
+        }, 0);
+        return Number(s.total || 0) - cogs;
+      }
+      function filterSalesByRange() {
+        var mode = byId('rep-range').value, t = today();
+        if (mode === 'all') return state.sales;
+        if (mode === 'today') return state.sales.filter(function (s) { return s.date === t; });
+        if (mode === 'custom') {
+          var f = byId('rep-from').value, to = byId('rep-to').value;
+          return state.sales.filter(function (s) { return (!f || s.date >= f) && (!to || s.date <= to); });
+        }
+        var days = mode === '30d' ? 30 : 7;
+        var cut = new Date(Date.now() - (days - 1) * 86400000).toISOString().split('T')[0];
+        return state.sales.filter(function (s) { return s.date >= cut; });
+      }
+
+      function renderReports() {
+        var mode = byId('rep-range').value;
+        byId('rep-from').style.display = mode === 'custom' ? '' : 'none';
+        byId('rep-to').style.display = mode === 'custom' ? '' : 'none';
+
+        var filtered = filterSalesByRange();
+        var salesSum = filtered.reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+        var profitSum = filtered.reduce(function (a, s) { return a + saleProfit(s); }, 0);
+        var profitAll = state.sales.reduce(function (a, s) { return a + saleProfit(s); }, 0);
+        var margin = salesSum > 0 ? ((profitSum / salesSum) * 100).toFixed(1) + '%' : '0.0%';
+
+        byId('rep-sales').textContent = fmt(salesSum);
+        byId('rep-profit').textContent = fmt(profitSum);
+        byId('rep-profit-all').textContent = fmt(profitAll);
+        byId('rep-margin').textContent = margin;
+
+        // Weekly SVG Chart (last 7 days)
+        var days = [];
+        for (var i = 6; i >= 0; i--) {
+          var dStr = new Date(Date.now() - i * 86400000).toISOString().split('T')[0];
+          var daySales = state.sales.filter(function (s) { return s.date === dStr; });
+          days.push({
+            date: dStr,
+            label: dStr.slice(5),
+            sales: daySales.reduce(function (a, s) { return a + Number(s.total || 0); }, 0),
+            profit: daySales.reduce(function (a, s) { return a + saleProfit(s); }, 0)
+          });
+        }
+        var maxVal = Math.max(1, days.reduce(function (m, d) { return Math.max(m, d.sales, d.profit); }, 0));
+        var w = 620, h = 190, padB = 28, padT = 16, plotH = h - padB - padT;
+        var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">';
+        svg += '<line x1="20" y1="' + (h - padB) + '" x2="' + (w - 10) + '" y2="' + (h - padB) + '" stroke="#94a3b8" stroke-width="1"/>';
+        var colW = (w - 40) / days.length;
+        days.forEach(function (d, idx) {
+          var x = 25 + idx * colW;
+          var sH = (d.sales / maxVal) * plotH, pH = (d.profit / maxVal) * plotH;
+          var isSel = selectedChartDay === d.date;
+          svg += '<rect x="' + x + '" y="' + (padT + plotH - sH) + '" width="' + (colW * 0.34) + '" height="' + sH + '" rx="3" fill="#2563eb" opacity="' + (isSel ? '1' : '0.82') + '" data-chart-day="' + d.date + '" style="cursor:pointer;"/>';
+          svg += '<rect x="' + (x + colW * 0.38) + '" y="' + (padT + plotH - pH) + '" width="' + (colW * 0.34) + '" height="' + pH + '" rx="3" fill="#16a34a" opacity="' + (isSel ? '1' : '0.88') + '" data-chart-day="' + d.date + '" style="cursor:pointer;"/>';
+          svg += '<text x="' + (x + colW * 0.36) + '" y="' + (h - 8) + '" font-size="11" fill="#64748b" text-anchor="middle">' + d.label + '</text>';
+        });
+        svg += '</svg>';
+        byId('rep-weekly-chart').innerHTML = svg;
+
+        if (selectedChartDay) {
+          var sd = days.find(function (x) { return x.date === selectedChartDay; });
+          if (sd) byId('rep-selected-day').textContent = sd.date + ' | مبيعات: ' + fmt(sd.sales) + ' | ربح: ' + fmt(sd.profit);
+        }
+
+        // Stock adequacy (days of coverage)
+        var cut30 = new Date(Date.now() - 29 * 86400000).toISOString().split('T')[0];
+        byId('rep-stock-adequacy').innerHTML = state.drugs.map(function (d) {
+          var st = drugStock(d.id);
+          var sold30 = state.sales.filter(function (s) { return s.date >= cut30; }).reduce(function (sum, s) {
+            return sum + (s.items || []).filter(function (it) { return it.drugId === d.id; }).reduce(function (a, b) { return a + Number(b.qty || 0); }, 0);
+          }, 0);
+          var rate = sold30 / 30;
+          var covDays = rate > 0 ? Math.round(st / rate) : (st > 0 ? 999 : 0);
+          var badge = st <= 0 ? '<span class="badge b-err">نفد</span>' : (covDays <= 7 ? '<span class="badge b-err">حرج (' + covDays + 'ي)</span>' : (covDays <= 21 ? '<span class="badge b-warn">تحذير (' + covDays + 'ي)</span>' : '<span class="badge b-ok">كافٍ (' + (covDays === 999 ? '+30ي' : covDays + 'ي') + ')</span>'));
+          var pct = Math.min(100, Math.round((Math.min(covDays, 30) / 30) * 100));
+          return '<div style="padding:0.45rem 0;border-bottom:1px solid var(--border);"><div class="flex-row between"><b>' + esc(d.name) + '</b>' + badge + '</div><div class="muted" style="font-size:0.75rem;">رصيد صالح: ' + st + ' | مبيعات 30 يوم: ' + sold30 + '</div><div class="meter-bar"><div class="meter-fill" style="width:' + pct + '%;background:' + (st <= 0 || covDays <= 7 ? '#dc2626' : (covDays <= 21 ? '#d97706' : '#16a34a')) + ';"></div></div></div>';
+        }).join('') || '<div class="empty">لا توجد أدوية</div>';
+
+        // Cash & Expiry adequacy
+        var totalSales = state.sales.reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+        var totalPaid = state.sales.reduce(function (a, s) { return a + Number(s.paid || 0); }, 0);
+        var collRate = totalSales > 0 ? Math.round((totalPaid / totalSales) * 100) : 100;
+        var allUnits = state.batches.reduce(function (a, b) { return a + Number(b.qty || 0); }, 0);
+        var validUnits = state.batches.filter(function (b) { return daysLeft(b.expiryDate) >= 0; }).reduce(function (a, b) { return a + Number(b.qty || 0); }, 0);
+        var validRate = allUnits > 0 ? Math.round((validUnits / allUnits) * 100) : 100;
+        byId('rep-cash-adequacy').innerHTML =
+          '<div class="mb-2"><div class="flex-row between"><b>كفاية التحصيل النقدي</b><span class="badge ' + (collRate >= 70 ? 'b-ok' : 'b-warn') + '">' + collRate + '%</span></div><div class="muted" style="font-size:0.76rem;">المحصّل: ' + fmt(totalPaid) + ' من ' + fmt(totalSales) + '</div><div class="meter-bar"><div class="meter-fill" style="width:' + collRate + '%;background:#2563eb;"></div></div></div>' +
+          '<div><div class="flex-row between"><b>كفاية الصلاحية للمخزون</b><span class="badge ' + (validRate >= 85 ? 'b-ok' : 'b-err') + '">' + validRate + '%</span></div><div class="muted" style="font-size:0.76rem;">الصالح: ' + validUnits + ' من ' + allUnits + ' وحدة</div><div class="meter-bar"><div class="meter-fill" style="width:' + validRate + '%;background:#16a34a;"></div></div></div>';
+      }
+
       function consumeFEFO(drugId, qty) {
         var need = Number(qty);
-        var valid = state.batches.filter(function (b) { return b.drugId === drugId && daysLeft(b.expiryDate) >= 0 && Number(b.qty) > 0; })
-          .sort(function (a, b) { return String(a.expiryDate).localeCompare(String(b.expiryDate)); });
-        var avail = valid.reduce(function (a, b) { return a + Number(b.qty); }, 0);
-        if (avail < need) return { ok: false, error: 'الرصيد الصالح غير كافٍ (FEFO)' };
+        var valid = state.batches.filter(function (b) { return b.drugId === drugId && daysLeft(b.expiryDate) >= 0 && Number(b.qty) > 0; }).sort(function (a, b) { return String(a.expiryDate).localeCompare(String(b.expiryDate)); });
+        if (valid.reduce(function (a, b) { return a + Number(b.qty); }, 0) < need) return { ok: false, error: 'الرصيد الصالح غير كافٍ (FEFO)' };
         var used = [];
-        for (var i = 0; i < valid.length && need > 0; i++) {
-          var take = Math.min(Number(valid[i].qty), need);
-          valid[i].qty = Number(valid[i].qty) - take; need -= take;
-          used.push({ batchId: valid[i].id, batchNo: valid[i].batchNo, expiryDate: valid[i].expiryDate, qty: take });
-        }
+        for (var i = 0; i < valid.length && need > 0; i++) { var take = Math.min(Number(valid[i].qty), need); valid[i].qty = Number(valid[i].qty) - take; need -= take; used.push({ batchId: valid[i].id, batchNo: valid[i].batchNo, expiryDate: valid[i].expiryDate, qty: take }); }
         return { ok: true, used: used };
       }
       function restoreBatchQty(batchId, drugId, qty) {
@@ -449,114 +566,53 @@
         }
         return '<svg width="64" height="64" viewBox="0 0 64 64" style="border:1px solid #cbd5e1;background:#fff;border-radius:4px;">' + cells + '</svg>';
       }
-
       function renderEditSaleItems() {
         byId('esale-items-body').innerHTML = editSaleDraftItems.length ? editSaleDraftItems.map(function (it, idx) {
-          return '<tr><td>' + esc(it.name) + '</td><td><div class="qty-box"><button type="button" data-esale-dec="' + idx + '">-</button><span>' + it.qty + '</span><button type="button" data-esale-inc="' + idx + '">+</button></div></td>' +
-            '<td><input type="number" class="input num" style="width:85px;" data-esale-price="' + idx + '" value="' + Number(it.price) + '" step="0.01" min="0" /></td>' +
-            '<td class="num"><b>' + (Number(it.qty) * Number(it.price)).toFixed(2) + '</b></td>' +
-            '<td><button type="button" class="btn btn-sm btn-soft-danger" data-esale-rem="' + idx + '">✕</button></td></tr>';
+          return '<tr><td>' + esc(it.name) + '</td><td><div class="qty-box"><button type="button" data-esale-dec="' + idx + '">-</button><span>' + it.qty + '</span><button type="button" data-esale-inc="' + idx + '">+</button></div></td><td><input type="number" class="input num" style="width:85px;" data-esale-price="' + idx + '" value="' + Number(it.price) + '" step="0.01" min="0" /></td><td class="num"><b>' + (Number(it.qty) * Number(it.price)).toFixed(2) + '</b></td><td><button type="button" class="btn btn-sm btn-soft-danger" data-esale-rem="' + idx + '">✕</button></td></tr>';
         }).join('') : '<tr><td colspan="5" class="empty">لا توجد بنود</td></tr>';
       }
 
       function renderAll() {
         byId('top-name').textContent = state.settings.name;
         byId('top-logo').innerHTML = state.settings.logo ? '<img src="' + esc(state.settings.logo) + '" style="width:100%;height:100%;object-fit:contain;" />' : '💊';
-
         var soon = state.batches.filter(function (b) { var d = daysLeft(b.expiryDate); return d >= 0 && d <= 90 && b.qty > 0; });
         var exp = state.batches.filter(function (b) { return daysLeft(b.expiryDate) < 0 && b.qty > 0; });
         var salesToday = state.sales.filter(function (s) { return s.date === today(); }).reduce(function (a, b) { return a + Number(b.total || 0); }, 0);
         var custDue = state.sales.reduce(function (a, b) { return a + Number(b.remaining || 0); }, 0);
-        byId('kpi-sales').textContent = fmt(salesToday); byId('kpi-cust-due').textContent = fmt(custDue);
-        byId('kpi-exp-soon').textContent = String(soon.length); byId('kpi-expired').textContent = String(exp.length);
+        byId('kpi-sales').textContent = fmt(salesToday); byId('kpi-cust-due').textContent = fmt(custDue); byId('kpi-exp-soon').textContent = String(soon.length); byId('kpi-expired').textContent = String(exp.length);
 
-        byId('dash-batches').innerHTML = soon.concat(exp).slice(0, 6).map(function (b) {
-          var d = state.drugs.find(function (x) { return x.id === b.drugId; }); var dl = daysLeft(b.expiryDate);
-          return '<div class="flex-row between" style="padding:0.4rem 0;border-bottom:1px solid var(--border);"><div><b>' + esc(d ? d.name : '') + '</b> <span class="muted">(' + esc(b.batchNo) + ')</span><div class="muted" style="font-size:0.75rem;">انتهاء: ' + esc(b.expiryDate) + '</div></div><span class="badge ' + (dl < 0 ? 'b-err' : 'b-warn') + '">' + (dl < 0 ? 'منتهي' : dl + ' يوم') + '</span></div>';
-        }).join('') || '<div class="empty">لا توجد تنبيهات صلاحية</div>';
-
+        byId('dash-batches').innerHTML = soon.concat(exp).slice(0, 6).map(function (b) { var d = state.drugs.find(function (x) { return x.id === b.drugId; }); var dl = daysLeft(b.expiryDate); return '<div class="flex-row between" style="padding:0.4rem 0;border-bottom:1px solid var(--border);"><div><b>' + esc(d ? d.name : '') + '</b> <span class="muted">(' + esc(b.batchNo) + ')</span><div class="muted" style="font-size:0.75rem;">انتهاء: ' + esc(b.expiryDate) + '</div></div><span class="badge ' + (dl < 0 ? 'b-err' : 'b-warn') + '">' + (dl < 0 ? 'منتهي' : dl + ' يوم') + '</span></div>'; }).join('') || '<div class="empty">لا توجد تنبيهات صلاحية</div>';
         var dueSales = state.sales.filter(function (s) { return Number(s.remaining || 0) > 0; });
-        byId('dash-followups').innerHTML = dueSales.slice(0, 6).map(function (s) {
-          return '<div class="flex-row between" style="padding:0.4rem 0;border-bottom:1px solid var(--border);"><div><b>' + esc(s.customerName) + '</b> <span class="muted">(' + esc(s.number) + ')</span><div class="muted" style="font-size:0.75rem;">متابعة: ' + esc(s.dueDate || '-') + '</div></div><b class="warn-txt num">' + fmt(s.remaining) + '</b></div>';
-        }).join('') || '<div class="empty">لا توجد ذمم مستحقة</div>';
+        byId('dash-followups').innerHTML = dueSales.slice(0, 6).map(function (s) { return '<div class="flex-row between" style="padding:0.4rem 0;border-bottom:1px solid var(--border);"><div><b>' + esc(s.customerName) + '</b> <span class="muted">(' + esc(s.number) + ')</span><div class="muted" style="font-size:0.75rem;">متابعة: ' + esc(s.dueDate || '-') + '</div></div><b class="warn-txt num">' + fmt(s.remaining) + '</b></div>'; }).join('') || '<div class="empty">لا توجد ذمم مستحقة</div>';
 
         byId('pos-customer').innerHTML = '<option value="">عميل نقدي سريع</option>' + state.customers.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
         var q = (byId('pos-search').value || '').toLowerCase().trim();
-        byId('pos-products').innerHTML = state.drugs.filter(function (d) { return d.name.toLowerCase().indexOf(q) !== -1 || (d.sci || '').toLowerCase().indexOf(q) !== -1; }).map(function (d) {
-          var st = drugStock(d.id);
-          return '<button type="button" class="pos-item ' + (st <= 0 ? 'blocked' : '') + '" data-add-drug="' + esc(d.id) + '"><div><strong>' + esc(d.name) + '</strong><div class="muted" style="font-size:0.72rem;">' + esc(d.sci || '') + '</div></div><div class="flex-row between" style="width:100%;"><b class="pri-txt num">' + fmt(d.price) + '</b><span class="badge ' + (st > 0 ? 'b-ok' : 'b-err') + '">' + st + '</span></div></button>';
-        }).join('');
+        byId('pos-products').innerHTML = state.drugs.filter(function (d) { return d.name.toLowerCase().indexOf(q) !== -1 || (d.sci || '').toLowerCase().indexOf(q) !== -1; }).map(function (d) { var st = drugStock(d.id); return '<button type="button" class="pos-item ' + (st <= 0 ? 'blocked' : '') + '" data-add-drug="' + esc(d.id) + '"><div><strong>' + esc(d.name) + '</strong><div class="muted" style="font-size:0.72rem;">' + esc(d.sci || '') + '</div></div><div class="flex-row between" style="width:100%;"><b class="pri-txt num">' + fmt(d.price) + '</b><span class="badge ' + (st > 0 ? 'b-ok' : 'b-err') + '">' + st + '</span></div></button>'; }).join('');
+        byId('pos-cart-body').innerHTML = cart.length ? cart.map(function (it, idx) { return '<tr><td>' + esc(it.name) + '</td><td>' + it.qty + '</td><td class="num">' + it.price.toFixed(2) + '</td><td class="num"><b>' + (it.qty * it.price).toFixed(2) + '</b></td><td><button type="button" class="btn btn-sm btn-soft-danger" data-rem-cart="' + idx + '">✕</button></td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">السلة فارغة</td></tr>';
 
-        byId('pos-cart-body').innerHTML = cart.length ? cart.map(function (it, idx) {
-          return '<tr><td>' + esc(it.name) + '</td><td>' + it.qty + '</td><td class="num">' + it.price.toFixed(2) + '</td><td class="num"><b>' + (it.qty * it.price).toFixed(2) + '</b></td><td><button type="button" class="btn btn-sm btn-soft-danger" data-rem-cart="' + idx + '">✕</button></td></tr>';
-        }).join('') : '<tr><td colspan="5" class="empty">السلة فارغة</td></tr>';
-
-        byId('drafts-list').innerHTML = state.drafts.length ? state.drafts.map(function (dr) {
-          return '<div class="flex-row between" style="padding:0.55rem;border-bottom:1px solid var(--border);"><div><b>' + esc(dr.number) + '</b> - ' + esc(dr.customerName) + ' <span class="badge b-info">مبدئية</span></div><div class="flex-row"><b class="num">' + fmt(dr.total) + '</b><button type="button" class="btn btn-sm btn-success" data-convert-draft="' + esc(dr.id) + '">اعتماد وخصم FEFO</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-draft="' + esc(dr.id) + '">حذف</button></div></div>';
-        }).join('') : '<div class="empty">لا توجد فواتير مبدئية</div>';
-
-        byId('invoices-list').innerHTML = state.sales.slice().reverse().map(function (s) {
-          var rem = Number(s.remaining || 0);
-          return '<div class="flex-row between" style="padding:0.65rem;border-bottom:1px solid var(--border);"><div><b>' + esc(s.number) + '</b> - ' + esc(s.customerName) + '<div class="muted" style="font-size:0.76rem;">الإجمالي: ' + fmt(s.total) + ' | المدفوع: ' + fmt(s.paid) + ' | المتبقي: <b class="warn-txt">' + fmt(rem) + '</b></div></div><div class="flex-row">' +
-            (rem > 0 ? '<button type="button" class="btn btn-sm btn-success" data-pay-sale="' + esc(s.id) + '">تحصيل دفعة</button>' : '<span class="badge b-ok">مسددة</span>') +
-            '<button type="button" class="btn btn-sm btn-soft" data-edit-sale="' + esc(s.id) + '">تعديل القيد</button><button type="button" class="btn btn-sm btn-primary" data-view-sale="' + esc(s.id) + '">عرض/طباعة</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-sale="' + esc(s.id) + '">حذف</button></div></div>';
-        }).join('') || '<div class="empty">لا توجد فواتير معتمدة</div>';
+        byId('drafts-list').innerHTML = state.drafts.length ? state.drafts.map(function (dr) { return '<div class="flex-row between" style="padding:0.55rem;border-bottom:1px solid var(--border);"><div><b>' + esc(dr.number) + '</b> - ' + esc(dr.customerName) + ' <span class="badge b-info">مبدئية</span></div><div class="flex-row"><b class="num">' + fmt(dr.total) + '</b><button type="button" class="btn btn-sm btn-success" data-convert-draft="' + esc(dr.id) + '">اعتماد وخصم FEFO</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-draft="' + esc(dr.id) + '">حذف</button></div></div>'; }).join('') : '<div class="empty">لا توجد فواتير مبدئية</div>';
+        byId('invoices-list').innerHTML = state.sales.slice().reverse().map(function (s) { var rem = Number(s.remaining || 0); return '<div class="flex-row between" style="padding:0.65rem;border-bottom:1px solid var(--border);"><div><b>' + esc(s.number) + '</b> - ' + esc(s.customerName) + '<div class="muted" style="font-size:0.76rem;">الإجمالي: ' + fmt(s.total) + ' | المدفوع: ' + fmt(s.paid) + ' | المتبقي: <b class="warn-txt">' + fmt(rem) + '</b></div></div><div class="flex-row">' + (rem > 0 ? '<button type="button" class="btn btn-sm btn-success" data-pay-sale="' + esc(s.id) + '">تحصيل دفعة</button>' : '<span class="badge b-ok">مسددة</span>') + '<button type="button" class="btn btn-sm btn-soft" data-edit-sale="' + esc(s.id) + '">تعديل القيد</button><button type="button" class="btn btn-sm btn-primary" data-view-sale="' + esc(s.id) + '">عرض/طباعة</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-sale="' + esc(s.id) + '">حذف</button></div></div>'; }).join('') || '<div class="empty">لا توجد فواتير معتمدة</div>';
 
         var invQ = (byId('inv-search').value || '').toLowerCase().trim();
-        byId('inventory-grid').innerHTML = state.drugs.filter(function (d) {
-          return d.name.toLowerCase().indexOf(invQ) !== -1 || (d.sci || '').toLowerCase().indexOf(invQ) !== -1;
-        }).map(function (d) {
+        byId('inventory-grid').innerHTML = state.drugs.filter(function (d) { return d.name.toLowerCase().indexOf(invQ) !== -1 || (d.sci || '').toLowerCase().indexOf(invQ) !== -1; }).map(function (d) {
           var bs = state.batches.filter(function (b) { return b.drugId === d.id; });
-          return '<div class="card" style="margin-bottom:0;">' +
-            '<div class="flex-row between mb-2"><div><b>' + esc(d.name) + '</b><div class="muted" style="font-size:0.75rem;">' + esc(d.sci || '') + ' • بيع: ' + fmt(d.price) + '</div></div><span class="badge b-info">' + drugStock(d.id) + ' صالح</span></div>' +
-            '<div class="flex-row mb-2">' +
-            '<button type="button" class="btn btn-sm btn-soft" data-edit-drug="' + esc(d.id) + '">تعديل الدواء</button>' +
-            '<button type="button" class="btn btn-sm btn-soft-danger" data-del-drug="' + esc(d.id) + '">حذف الدواء</button></div>' +
-            (bs.length ? bs.map(function (b) {
-              var dl = daysLeft(b.expiryDate);
-              return '<div class="batch-row">' +
-                '<div>تشغيلة <b>' + esc(b.batchNo) + '</b> • ' + b.qty + ' • <span class="' + (dl < 0 ? 'err-txt' : (dl <= 90 ? 'warn-txt' : 'ok-txt')) + '">' + esc(b.expiryDate) + '</span></div>' +
-                '<div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-batch="' + esc(b.id) + '">✎</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-batch="' + esc(b.id) + '">✕</button></div></div>';
-            }).join('') : '<div class="muted" style="font-size:0.76rem;">لا توجد تشغيلات</div>') + '</div>';
+          return '<div class="card" style="margin-bottom:0;"><div class="flex-row between mb-2"><div><b>' + esc(d.name) + '</b><div class="muted" style="font-size:0.75rem;">' + esc(d.sci || '') + ' • بيع: ' + fmt(d.price) + '</div></div><span class="badge b-info">' + drugStock(d.id) + ' صالح</span></div><div class="flex-row mb-2"><button type="button" class="btn btn-sm btn-soft" data-edit-drug="' + esc(d.id) + '">تعديل الدواء</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-drug="' + esc(d.id) + '">حذف الدواء</button></div>' + (bs.length ? bs.map(function (b) { var dl = daysLeft(b.expiryDate); return '<div class="batch-row"><div>تشغيلة <b>' + esc(b.batchNo) + '</b> • ' + b.qty + ' • <span class="' + (dl < 0 ? 'err-txt' : (dl <= 90 ? 'warn-txt' : 'ok-txt')) + '">' + esc(b.expiryDate) + '</span></div><div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-batch="' + esc(b.id) + '">✎</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-batch="' + esc(b.id) + '">✕</button></div></div>'; }).join('') : '<div class="muted" style="font-size:0.76rem;">لا توجد تشغيلات</div>') + '</div>';
         }).join('');
 
         byId('pur-sup').innerHTML = state.suppliers.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
         byId('pur-drug').innerHTML = state.drugs.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>'; }).join('');
         byId('batch-drug').innerHTML = byId('pur-drug').innerHTML;
         byId('ret-sup').innerHTML = byId('pur-sup').innerHTML;
-        byId('ret-batch').innerHTML = state.batches.filter(function (b) { return b.qty > 0; }).map(function (b) {
-          var d = state.drugs.find(function (x) { return x.id === b.drugId; });
-          return '<option value="' + esc(b.id) + '">' + esc((d ? d.name : '') + ' - ' + b.batchNo + ' (' + b.qty + ')') + '</option>';
-        }).join('');
+        byId('ret-batch').innerHTML = state.batches.filter(function (b) { return b.qty > 0; }).map(function (b) { var d = state.drugs.find(function (x) { return x.id === b.drugId; }); return '<option value="' + esc(b.id) + '">' + esc((d ? d.name : '') + ' - ' + b.batchNo + ' (' + b.qty + ')') + '</option>'; }).join('');
+        byId('purchases-list').innerHTML = state.purchases.slice().reverse().map(function (pur) { var d = state.drugs.find(function (x) { return x.id === pur.drugId; }); return '<div class="flex-row between" style="padding:0.55rem;border-bottom:1px solid var(--border);font-size:0.82rem;"><div><b>' + esc(d ? d.name : 'شراء') + '</b> (' + esc(pur.batchNo || '-') + ') • كمية: ' + pur.qty + ' + بونص ' + (pur.bonus || 0) + '<div class="muted">إجمالي: ' + fmt(pur.total) + ' | مدفوع: ' + fmt(pur.paid) + '</div></div><div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-pur="' + esc(pur.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-pur="' + esc(pur.id) + '">حذف</button></div></div>'; }).join('') || '<div class="empty">لا توجد قيود شراء</div>';
+        byId('returns-history').innerHTML = state.purchaseReturns.slice().reverse().map(function (r) { return '<div style="font-size:0.8rem;padding:0.35rem 0;border-bottom:1px solid var(--border);">مرتجع <b>' + esc(r.batchNo) + '</b> × ' + r.qty + ' (' + esc(r.reason || '-') + ')</div>'; }).join('');
+        byId('customers-grid').innerHTML = state.customers.map(function (c) { return '<div class="card" style="margin-bottom:0;"><div class="flex-row between mb-2"><div><b>' + esc(c.name) + '</b><div class="muted" style="font-size:0.8rem;">ذمم متبقية: <b class="warn-txt num">' + fmt(customerBalance(c.id)) + '</b></div></div></div><div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-party="customer:' + esc(c.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-party="customer:' + esc(c.id) + '">حذف</button></div></div>'; }).join('');
+        byId('suppliers-grid').innerHTML = state.suppliers.map(function (s) { return '<div class="card" style="margin-bottom:0;"><div class="flex-row between mb-2"><div><b>' + esc(s.name) + '</b><div class="muted" style="font-size:0.8rem;">رصيد مستحق: <b class="err-txt num">' + fmt(supplierBalance(s.id)) + '</b></div></div></div><div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-party="supplier:' + esc(s.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-party="supplier:' + esc(s.id) + '">حذف</button></div></div>'; }).join('');
 
-        byId('purchases-list').innerHTML = state.purchases.slice().reverse().map(function (pur) {
-          var d = state.drugs.find(function (x) { return x.id === pur.drugId; });
-          return '<div class="flex-row between" style="padding:0.55rem;border-bottom:1px solid var(--border);font-size:0.82rem;"><div><b>' + esc(d ? d.name : 'شراء') + '</b> (' + esc(pur.batchNo || '-') + ') • كمية: ' + pur.qty + ' + بونص ' + (pur.bonus || 0) + '<div class="muted">إجمالي: ' + fmt(pur.total) + ' | مدفوع: ' + fmt(pur.paid) + '</div></div><div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-pur="' + esc(pur.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-pur="' + esc(pur.id) + '">حذف</button></div></div>';
-        }).join('') || '<div class="empty">لا توجد قيود شراء</div>';
+        renderReports();
 
-        byId('returns-history').innerHTML = state.purchaseReturns.slice().reverse().map(function (r) {
-          return '<div style="font-size:0.8rem;padding:0.35rem 0;border-bottom:1px solid var(--border);">مرتجع <b>' + esc(r.batchNo) + '</b> × ' + r.qty + ' (' + esc(r.reason || '-') + ')</div>';
-        }).join('');
-
-        byId('customers-grid').innerHTML = state.customers.map(function (c) {
-          return '<div class="card" style="margin-bottom:0;"><div class="flex-row between mb-2"><div><b>' + esc(c.name) + '</b><div class="muted" style="font-size:0.8rem;">ذمم متبقية: <b class="warn-txt num">' + fmt(customerBalance(c.id)) + '</b></div></div></div>' +
-            '<div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-party="customer:' + esc(c.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-party="customer:' + esc(c.id) + '">حذف</button></div></div>';
-        }).join('');
-        byId('suppliers-grid').innerHTML = state.suppliers.map(function (s) {
-          return '<div class="card" style="margin-bottom:0;"><div class="flex-row between mb-2"><div><b>' + esc(s.name) + '</b><div class="muted" style="font-size:0.8rem;">رصيد مستحق: <b class="err-txt num">' + fmt(supplierBalance(s.id)) + '</b></div></div></div>' +
-            '<div class="flex-row"><button type="button" class="btn btn-sm btn-soft" data-edit-party="supplier:' + esc(s.id) + '">تعديل</button><button type="button" class="btn btn-sm btn-soft-danger" data-del-party="supplier:' + esc(s.id) + '">حذف</button></div></div>';
-        }).join('');
-
-        var purSum = state.purchases.reduce(function (a, b) { return a + Number(b.total || 0); }, 0);
-        var retSum = state.purchaseReturns.reduce(function (a, b) { return a + Number(b.total || 0); }, 0);
-        var salSum = state.sales.reduce(function (a, b) { return a + Number(b.total || 0); }, 0);
-        byId('reports-summary').innerHTML = '<div>المبيعات: <b>' + fmt(salSum) + '</b> • المشتريات: <b>' + fmt(purSum) + '</b> • المرتجعات: <b>' + fmt(retSum) + '</b> • ذمم العملاء: <b>' + fmt(custDue) + '</b></div>';
-
-        byId('set-name').value = state.settings.name; byId('set-branch').value = state.settings.branch;
-        byId('set-phone').value = state.settings.phone; byId('set-currency').value = state.settings.currency; byId('set-address').value = state.settings.address;
-        byId('set-bank-name').value = state.settings.bankName || ''; byId('set-bank-acc').value = state.settings.bankAccount || '';
-        var t = state.settings.invoiceTexts;
-        byId('inv-title').value = t.title; byId('inv-thanks').value = t.thanks; byId('inv-sig1').value = t.sig1; byId('inv-sig2').value = t.sig2;
+        byId('set-name').value = state.settings.name; byId('set-branch').value = state.settings.branch; byId('set-phone').value = state.settings.phone; byId('set-currency').value = state.settings.currency; byId('set-address').value = state.settings.address; byId('set-bank-name').value = state.settings.bankName || ''; byId('set-bank-acc').value = state.settings.bankAccount || '';
+        var t = state.settings.invoiceTexts; byId('inv-title').value = t.title; byId('inv-thanks').value = t.thanks; byId('inv-sig1').value = t.sig1; byId('inv-sig2').value = t.sig2;
       }
 
       function buildInvoice(inv, mode) {
@@ -565,22 +621,9 @@
         var bankName = ov.bankName != null ? ov.bankName : (state.settings.bankName || '');
         var bankAcc = ov.bankAccount != null ? ov.bankAccount : (state.settings.bankAccount || '');
         var thanks = ov.thanks || def.thanks, rem = Number(inv.remaining || 0);
-        var rows = inv.items.map(function (it, i) {
-          return '<tr><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + (i + 1) + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + esc(it.name) + '</td>' +
-            '<td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + it.qty + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + Number(it.price).toFixed(2) + '</td>' +
-            '<td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:left;">' + (it.qty * it.price).toFixed(2) + '</td></tr>';
-        }).join('');
-        var bankBox = (bankName || bankAcc)
-          ? '<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:6px 8px;border-radius:6px;font-size:11px;margin-bottom:8px;">تحويل: <b>' + esc(bankName) + '</b> • رقم الحساب: <b class="num">' + esc(bankAcc) + '</b></div>'
-          : '';
-        return '<div class="' + (mode === 'a4' ? 'inv-a4' : 'inv-80') + '" style="background:#fff;color:#0f172a;padding:14px;border:1px solid #cbd5e1;border-radius:8px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1e40af;padding-bottom:8px;margin-bottom:10px;"><div><h3 style="color:#1e40af;">' + esc(state.settings.name) + '</h3><div style="font-size:11px;">' + esc(state.settings.branch) + ' | ' + esc(state.settings.phone) + '</div></div>' +
-          '<div style="display:flex;align-items:center;gap:10px;">' + buildPaymentStamp(inv) + '<div style="text-align:left;"><b>' + esc(title) + '</b><div style="font-size:11px;">رقم: ' + esc(inv.number) + ' | تاريخ: ' + esc(inv.date) + '</div></div></div></div>' +
-          '<div style="background:#f8fafc;padding:7px;border-radius:6px;font-size:11px;margin-bottom:8px;">العميل: <b>' + esc(customer) + '</b></div>' +
-          bankBox +
-          '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;"><thead><tr style="background:#1e40af;color:#fff;"><th style="padding:5px;">#</th><th style="padding:5px;">الصنف</th><th style="padding:5px;">الكمية</th><th style="padding:5px;">السعر</th><th style="padding:5px;">الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:12px;"><div>الإجمالي: <b>' + fmt(inv.total) + '</b></div><div>المدفوع: <b style="color:#15803d;">' + fmt(inv.paid) + '</b></div><div>المتبقي: <b style="color:#b45309;">' + fmt(rem) + '</b></div></div>' + buildQrSvg(inv) + '</div>' +
-          '<div style="margin-top:10px;border-top:1px dashed #64748b;padding-top:8px;font-size:11px;"><b>' + esc(thanks) + '</b><div style="display:flex;justify-content:space-between;margin-top:12px;"><span>' + esc(def.sig1) + ': ............</span><span>' + esc(def.sig2) + ': ............</span></div></div></div>';
+        var rows = inv.items.map(function (it, i) { return '<tr><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + (i + 1) + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;">' + esc(it.name) + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + it.qty + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:center;">' + Number(it.price).toFixed(2) + '</td><td style="padding:5px;border-bottom:1px solid #cbd5e1;text-align:left;">' + (it.qty * it.price).toFixed(2) + '</td></tr>'; }).join('');
+        var bankBox = (bankName || bankAcc) ? '<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:6px 8px;border-radius:6px;font-size:11px;margin-bottom:8px;">تحويل: <b>' + esc(bankName) + '</b> • رقم الحساب: <b class="num">' + esc(bankAcc) + '</b></div>' : '';
+        return '<div class="' + (mode === 'a4' ? 'inv-a4' : 'inv-80') + '" style="background:#fff;color:#0f172a;padding:14px;border:1px solid #cbd5e1;border-radius:8px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1e40af;padding-bottom:8px;margin-bottom:10px;"><div><h3 style="color:#1e40af;">' + esc(state.settings.name) + '</h3><div style="font-size:11px;">' + esc(state.settings.branch) + ' | ' + esc(state.settings.phone) + '</div></div><div style="display:flex;align-items:center;gap:10px;">' + buildPaymentStamp(inv) + '<div style="text-align:left;"><b>' + esc(title) + '</b><div style="font-size:11px;">رقم: ' + esc(inv.number) + ' | تاريخ: ' + esc(inv.date) + '</div></div></div></div><div style="background:#f8fafc;padding:7px;border-radius:6px;font-size:11px;margin-bottom:8px;">العميل: <b>' + esc(customer) + '</b></div>' + bankBox + '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;"><thead><tr style="background:#1e40af;color:#fff;"><th style="padding:5px;">#</th><th style="padding:5px;">الصنف</th><th style="padding:5px;">الكمية</th><th style="padding:5px;">السعر</th><th style="padding:5px;">الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:12px;"><div>الإجمالي: <b>' + fmt(inv.total) + '</b></div><div>المدفوع: <b style="color:#15803d;">' + fmt(inv.paid) + '</b></div><div>المتبقي: <b style="color:#b45309;">' + fmt(rem) + '</b></div></div>' + buildQrSvg(inv) + '</div><div style="margin-top:10px;border-top:1px dashed #64748b;padding-top:8px;font-size:11px;"><b>' + esc(thanks) + '</b><div style="display:flex;justify-content:space-between;margin-top:12px;"><span>' + esc(def.sig1) + ': ............</span><span>' + esc(def.sig2) + ': ............</span></div></div></div>';
       }
 
       function createSaleFromPayload(p, isDraft) {
@@ -599,53 +642,33 @@
       document.addEventListener('DOMContentLoaded', function () {
         load(); renderAll();
         document.addEventListener('click', function (ev) {
+          var dayEl = ev.target.closest('[data-chart-day]');
+          if (dayEl) { selectedChartDay = dayEl.getAttribute('data-chart-day'); renderReports(); return; }
           var btn = ev.target.closest('button'); if (!btn) return;
           var tab = btn.getAttribute('data-tab');
           if (tab) { document.querySelectorAll('.tab-panel').forEach(function (x) { x.classList.remove('active'); }); document.querySelectorAll('.nav-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === tab); }); byId('panel-' + tab).classList.add('active'); renderAll(); return; }
           var closeId = btn.getAttribute('data-close'); if (closeId) { byId(closeId).classList.remove('open'); return; }
 
-          var editDrugId = btn.getAttribute('data-edit-drug');
-          if (editDrugId) { var dgE = state.drugs.find(function (x) { return x.id === editDrugId; }); if (!dgE) return; byId('edrug-id').value = dgE.id; byId('edrug-name').value = dgE.name; byId('edrug-sci').value = dgE.sci || ''; byId('edrug-cost').value = Number(dgE.cost || 0); byId('edrug-price').value = Number(dgE.price || 0); byId('modal-edit-drug').classList.add('open'); return; }
-          var delDrugId = btn.getAttribute('data-del-drug');
-          if (delDrugId) { confirmAction('هل أنت متأكد من حذف هذا الدواء وجميع تشغيلاته؟', function () { state.drugs = state.drugs.filter(function (x) { return x.id !== delDrugId; }); state.batches = state.batches.filter(function (b) { return b.drugId !== delDrugId; }); cart = cart.filter(function (c) { return c.drugId !== delDrugId; }); save(); renderAll(); toast('تم حذف الدواء'); }); return; }
+          var editDrugId = btn.getAttribute('data-edit-drug'); if (editDrugId) { var dgE = state.drugs.find(function (x) { return x.id === editDrugId; }); if (!dgE) return; byId('edrug-id').value = dgE.id; byId('edrug-name').value = dgE.name; byId('edrug-sci').value = dgE.sci || ''; byId('edrug-cost').value = Number(dgE.cost || 0); byId('edrug-price').value = Number(dgE.price || 0); byId('modal-edit-drug').classList.add('open'); return; }
+          var delDrugId = btn.getAttribute('data-del-drug'); if (delDrugId) { confirmAction('هل أنت متأكد من حذف هذا الدواء وجميع تشغيلاته؟', function () { state.drugs = state.drugs.filter(function (x) { return x.id !== delDrugId; }); state.batches = state.batches.filter(function (b) { return b.drugId !== delDrugId; }); cart = cart.filter(function (c) { return c.drugId !== delDrugId; }); save(); renderAll(); toast('تم حذف الدواء'); }); return; }
+          var editBatchId = btn.getAttribute('data-edit-batch'); if (editBatchId) { var bE = state.batches.find(function (x) { return x.id === editBatchId; }); if (!bE) return; byId('ebatch-id').value = bE.id; byId('ebatch-no').value = bE.batchNo; byId('ebatch-exp').value = bE.expiryDate; byId('ebatch-qty').value = Number(bE.qty || 0); byId('modal-edit-batch').classList.add('open'); return; }
+          var delBatchId = btn.getAttribute('data-del-batch'); if (delBatchId) { confirmAction('هل أنت متأكد من حذف هذه التشغيلة؟', function () { state.batches = state.batches.filter(function (b) { return b.id !== delBatchId; }); save(); renderAll(); toast('تم حذف التشغيلة'); }); return; }
+          var editParty = btn.getAttribute('data-edit-party'); if (editParty) { var parts = editParty.split(':'), kind = parts[0], id = parts[1]; var list = kind === 'customer' ? state.customers : state.suppliers; var pObj = list.find(function (x) { return x.id === id; }); if (!pObj) return; byId('party-kind').value = kind; byId('party-id').value = id; byId('party-title').textContent = kind === 'customer' ? 'تعديل عميل' : 'تعديل مورد'; byId('party-name').value = pObj.name; byId('party-phone').value = pObj.phone || ''; byId('party-addr').value = pObj.address || ''; byId('modal-party').classList.add('open'); return; }
+          var delParty = btn.getAttribute('data-del-party'); if (delParty) { var parts2 = delParty.split(':'), kind2 = parts2[0], id2 = parts2[1]; confirmAction('هل أنت متأكد من الحذف؟', function () { if (kind2 === 'customer') state.customers = state.customers.filter(function (x) { return x.id !== id2; }); else state.suppliers = state.suppliers.filter(function (x) { return x.id !== id2; }); save(); renderAll(); toast('تم الحذف'); }); return; }
 
-          var editBatchId = btn.getAttribute('data-edit-batch');
-          if (editBatchId) { var bE = state.batches.find(function (x) { return x.id === editBatchId; }); if (!bE) return; byId('ebatch-id').value = bE.id; byId('ebatch-no').value = bE.batchNo; byId('ebatch-exp').value = bE.expiryDate; byId('ebatch-qty').value = Number(bE.qty || 0); byId('modal-edit-batch').classList.add('open'); return; }
-          var delBatchId = btn.getAttribute('data-del-batch');
-          if (delBatchId) { confirmAction('هل أنت متأكد من حذف هذه التشغيلة؟', function () { state.batches = state.batches.filter(function (b) { return b.id !== delBatchId; }); save(); renderAll(); toast('تم حذف التشغيلة'); }); return; }
-
-          var editParty = btn.getAttribute('data-edit-party');
-          if (editParty) { var parts = editParty.split(':'), kind = parts[0], id = parts[1]; var list = kind === 'customer' ? state.customers : state.suppliers; var pObj = list.find(function (x) { return x.id === id; }); if (!pObj) return; byId('party-kind').value = kind; byId('party-id').value = id; byId('party-title').textContent = kind === 'customer' ? 'تعديل عميل' : 'تعديل مورد'; byId('party-name').value = pObj.name; byId('party-phone').value = pObj.phone || ''; byId('party-addr').value = pObj.address || ''; byId('modal-party').classList.add('open'); return; }
-          var delParty = btn.getAttribute('data-del-party');
-          if (delParty) { var parts2 = delParty.split(':'), kind2 = parts2[0], id2 = parts2[1]; confirmAction('هل أنت متأكد من الحذف؟', function () { if (kind2 === 'customer') state.customers = state.customers.filter(function (x) { return x.id !== id2; }); else state.suppliers = state.suppliers.filter(function (x) { return x.id !== id2; }); save(); renderAll(); toast('تم الحذف'); }); return; }
-
-          var addDrug = btn.getAttribute('data-add-drug');
-          if (addDrug) { var d = state.drugs.find(function (x) { return x.id === addDrug; }); if (!d || drugStock(d.id) <= 0) { toast('لا يوجد رصيد صالح (FEFO)', 'err'); return; } var ex = cart.find(function (x) { return x.drugId === d.id; }); if (ex) { if (ex.qty + 1 > drugStock(d.id)) { toast('تجاوزت الرصيد المتاح', 'err'); return; } ex.qty++; } else cart.push({ drugId: d.id, name: d.name, price: Number(d.price), qty: 1 }); renderAll(); return; }
+          var addDrug = btn.getAttribute('data-add-drug'); if (addDrug) { var d = state.drugs.find(function (x) { return x.id === addDrug; }); if (!d || drugStock(d.id) <= 0) { toast('لا يوجد رصيد صالح (FEFO)', 'err'); return; } var ex = cart.find(function (x) { return x.drugId === d.id; }); if (ex) { if (ex.qty + 1 > drugStock(d.id)) { toast('تجاوزت الرصيد المتاح', 'err'); return; } ex.qty++; } else cart.push({ drugId: d.id, name: d.name, price: Number(d.price), qty: 1 }); renderAll(); return; }
           var remCart = btn.getAttribute('data-rem-cart'); if (remCart !== null) { cart.splice(Number(remCart), 1); renderAll(); return; }
-
-          var conv = btn.getAttribute('data-convert-draft');
-          if (conv) { var idx = state.drafts.findIndex(function (x) { return x.id === conv; }); if (idx === -1) return; var r = createSaleFromPayload(state.drafts[idx], false); if (!r.ok) { toast(r.error, 'err'); return; } state.drafts.splice(idx, 1); save(); renderAll(); toast('تم اعتماد الفاتورة وخصم FEFO'); return; }
-          var delDr = btn.getAttribute('data-del-draft');
-          if (delDr) { confirmAction('هل أنت متأكد من حذف الفاتورة المبدئية؟', function () { state.drafts = state.drafts.filter(function (x) { return x.id !== delDr; }); save(); renderAll(); toast('تم حذف الفاتورة المبدئية'); }); return; }
-
-          var paySale = btn.getAttribute('data-pay-sale');
-          if (paySale) { byId('pay-kind').value = 'sale'; byId('pay-ref-id').value = paySale; byId('pay-title').textContent = 'تحصيل دفعة على الفاتورة'; byId('pay-amount').value = ''; byId('pay-next-due').value = ''; byId('pay-note').value = ''; byId('modal-pay').classList.add('open'); return; }
-          var viewSale = btn.getAttribute('data-view-sale');
-          if (viewSale) { activeInv = state.sales.find(function (x) { return x.id === viewSale; }); if (activeInv) { byId('invoice-preview').innerHTML = buildInvoice(activeInv, 'a4'); byId('modal-invoice').classList.add('open'); } return; }
-
-          var editSaleId = btn.getAttribute('data-edit-sale');
-          if (editSaleId) { var sObj = state.sales.find(function (x) { return x.id === editSaleId; }); if (!sObj) return; byId('esale-id').value = sObj.id; editSaleDraftItems = JSON.parse(JSON.stringify(sObj.items || [])); byId('esale-add-drug').innerHTML = state.drugs.map(function (dg) { return '<option value="' + esc(dg.id) + '">' + esc(dg.name) + '</option>'; }).join(''); byId('esale-discount').value = Number(sObj.discount || 0); byId('esale-tax-rate').value = Number(sObj.taxRate || 0); byId('esale-paid').value = Number(sObj.paid || 0); byId('esale-due').value = sObj.dueDate || ''; renderEditSaleItems(); byId('modal-edit-sale').classList.add('open'); return; }
+          var conv = btn.getAttribute('data-convert-draft'); if (conv) { var idx = state.drafts.findIndex(function (x) { return x.id === conv; }); if (idx === -1) return; var r = createSaleFromPayload(state.drafts[idx], false); if (!r.ok) { toast(r.error, 'err'); return; } state.drafts.splice(idx, 1); save(); renderAll(); toast('تم اعتماد الفاتورة وخصم FEFO'); return; }
+          var delDr = btn.getAttribute('data-del-draft'); if (delDr) { confirmAction('هل أنت متأكد من حذف الفاتورة المبدئية؟', function () { state.drafts = state.drafts.filter(function (x) { return x.id !== delDr; }); save(); renderAll(); toast('تم حذف الفاتورة المبدئية'); }); return; }
+          var paySale = btn.getAttribute('data-pay-sale'); if (paySale) { byId('pay-kind').value = 'sale'; byId('pay-ref-id').value = paySale; byId('pay-title').textContent = 'تحصيل دفعة على الفاتورة'; byId('pay-amount').value = ''; byId('pay-next-due').value = ''; byId('pay-note').value = ''; byId('modal-pay').classList.add('open'); return; }
+          var viewSale = btn.getAttribute('data-view-sale'); if (viewSale) { activeInv = state.sales.find(function (x) { return x.id === viewSale; }); if (activeInv) { byId('invoice-preview').innerHTML = buildInvoice(activeInv, 'a4'); byId('modal-invoice').classList.add('open'); } return; }
+          var editSaleId = btn.getAttribute('data-edit-sale'); if (editSaleId) { var sObj = state.sales.find(function (x) { return x.id === editSaleId; }); if (!sObj) return; byId('esale-id').value = sObj.id; editSaleDraftItems = JSON.parse(JSON.stringify(sObj.items || [])); byId('esale-add-drug').innerHTML = state.drugs.map(function (dg) { return '<option value="' + esc(dg.id) + '">' + esc(dg.name) + '</option>'; }).join(''); byId('esale-discount').value = Number(sObj.discount || 0); byId('esale-tax-rate').value = Number(sObj.taxRate || 0); byId('esale-paid').value = Number(sObj.paid || 0); byId('esale-due').value = sObj.dueDate || ''; renderEditSaleItems(); byId('modal-edit-sale').classList.add('open'); return; }
           var esInc = btn.getAttribute('data-esale-inc'); if (esInc !== null) { editSaleDraftItems[Number(esInc)].qty++; renderEditSaleItems(); return; }
           var esDec = btn.getAttribute('data-esale-dec'); if (esDec !== null) { var dIdx = Number(esDec); editSaleDraftItems[dIdx].qty--; if (editSaleDraftItems[dIdx].qty <= 0) editSaleDraftItems.splice(dIdx, 1); renderEditSaleItems(); return; }
           var esRem = btn.getAttribute('data-esale-rem'); if (esRem !== null) { editSaleDraftItems.splice(Number(esRem), 1); renderEditSaleItems(); return; }
-
-          var delSaleId = btn.getAttribute('data-del-sale');
-          if (delSaleId) { confirmAction('هل أنت متأكد من حذف الفاتورة المعتمدة وإرجاع الكميات إلى التشغيلات؟', function () { var sIdx = state.sales.findIndex(function (x) { return x.id === delSaleId; }); if (sIdx === -1) return; var sDel = state.sales[sIdx]; if (sDel.batchesUsed && sDel.batchesUsed.length) sDel.batchesUsed.forEach(function (bu) { restoreBatchQty(bu.batchId, bu.drugId, bu.qty); }); else (sDel.items || []).forEach(function (it) { restoreBatchQty('', it.drugId, it.qty); }); state.payments = state.payments.filter(function (pm) { return !(pm.kind === 'sale' && pm.refId === delSaleId); }); state.sales.splice(sIdx, 1); save(); renderAll(); toast('تم حذف الفاتورة وإرجاع الكميات'); }); return; }
-
-          var editPurId = btn.getAttribute('data-edit-pur');
-          if (editPurId) { var pur = state.purchases.find(function (x) { return x.id === editPurId; }); if (!pur) return; byId('epur-id').value = pur.id; byId('epur-qty').value = Number(pur.qty || 0); byId('epur-bonus').value = Number(pur.bonus || 0); byId('epur-cost').value = Number(pur.cost || 0); byId('epur-paid').value = Number(pur.paid || 0); byId('modal-edit-purchase').classList.add('open'); return; }
-          var delPurId = btn.getAttribute('data-del-pur');
-          if (delPurId) { confirmAction('هل أنت متأكد من حذف قيد الشراء وتعديل التشغيلة؟', function () { var pIdx = state.purchases.findIndex(function (x) { return x.id === delPurId; }); if (pIdx === -1) return; var pDel = state.purchases[pIdx]; var bat = state.batches.find(function (b) { return b.id === pDel.batchId; }); if (bat) bat.qty = Math.max(0, Number(bat.qty || 0) - (Number(pDel.qty || 0) + Number(pDel.bonus || 0))); state.purchases.splice(pIdx, 1); save(); renderAll(); toast('تم حذف قيد الشراء'); }); return; }
+          var delSaleId = btn.getAttribute('data-del-sale'); if (delSaleId) { confirmAction('هل أنت متأكد من حذف الفاتورة المعتمدة وإرجاع الكميات إلى التشغيلات؟', function () { var sIdx = state.sales.findIndex(function (x) { return x.id === delSaleId; }); if (sIdx === -1) return; var sDel = state.sales[sIdx]; if (sDel.batchesUsed && sDel.batchesUsed.length) sDel.batchesUsed.forEach(function (bu) { restoreBatchQty(bu.batchId, bu.drugId, bu.qty); }); else (sDel.items || []).forEach(function (it) { restoreBatchQty('', it.drugId, it.qty); }); state.payments = state.payments.filter(function (pm) { return !(pm.kind === 'sale' && pm.refId === delSaleId); }); state.sales.splice(sIdx, 1); save(); renderAll(); toast('تم حذف الفاتورة وإرجاع الكميات'); }); return; }
+          var editPurId = btn.getAttribute('data-edit-pur'); if (editPurId) { var pur = state.purchases.find(function (x) { return x.id === editPurId; }); if (!pur) return; byId('epur-id').value = pur.id; byId('epur-qty').value = Number(pur.qty || 0); byId('epur-bonus').value = Number(pur.bonus || 0); byId('epur-cost').value = Number(pur.cost || 0); byId('epur-paid').value = Number(pur.paid || 0); byId('modal-edit-purchase').classList.add('open'); return; }
+          var delPurId = btn.getAttribute('data-del-pur'); if (delPurId) { confirmAction('هل أنت متأكد من حذف قيد الشراء وتعديل التشغيلة؟', function () { var pIdx = state.purchases.findIndex(function (x) { return x.id === delPurId; }); if (pIdx === -1) return; var pDel = state.purchases[pIdx]; var bat = state.batches.find(function (b) { return b.id === pDel.batchId; }); if (bat) bat.qty = Math.max(0, Number(bat.qty || 0) - (Number(pDel.qty || 0) + Number(pDel.bonus || 0))); state.purchases.splice(pIdx, 1); save(); renderAll(); toast('تم حذف قيد الشراء'); }); return; }
 
           var act = btn.getAttribute('data-action'); if (!act) return;
           if (act === 'font-inc' || act === 'font-dec') { var cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--base-font'), 10) || 15; document.documentElement.style.setProperty('--base-font', Math.min(19, Math.max(12, cur + (act === 'font-inc' ? 1 : -1))) + 'px'); }
@@ -672,12 +695,19 @@
           else if (act === 'save-inv-texts') { state.settings.invoiceTexts = { title: byId('inv-title').value.trim(), thanks: byId('inv-thanks').value.trim(), sig1: byId('inv-sig1').value.trim(), sig2: byId('inv-sig2').value.trim() }; save(); renderAll(); toast('تم حفظ نصوص الفاتورة'); }
           else if (act === 'print-a4' || act === 'print-80') { if (!activeInv) return; byId('print-area').innerHTML = buildInvoice(activeInv, act === 'print-a4' ? 'a4' : '80mm'); window.print(); }
           else if (act === 'export-json') { var b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = 'pharma_backup_' + today() + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); }
+          else if (act === 'export-csv') {
+            var rows = [['رقم الفاتورة', 'التاريخ', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الربح']].concat(filterSalesByRange().map(function (s) { return [s.number, s.date, s.customerName, Number(s.total || 0).toFixed(2), Number(s.paid || 0).toFixed(2), Number(s.remaining || 0).toFixed(2), saleProfit(s).toFixed(2)]; }));
+            var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); var url = URL.createObjectURL(blob); var lnk = document.createElement('a'); lnk.href = url; lnk.download = 'pharma_report_' + today() + '.csv'; document.body.appendChild(lnk); lnk.click(); document.body.removeChild(lnk); URL.revokeObjectURL(url);
+          }
         });
 
         document.addEventListener('input', function (ev) { var el = ev.target; if (el.id === 'pos-search' || el.id === 'inv-search') renderAll(); var pIdx = el.getAttribute('data-esale-price'); if (pIdx !== null && editSaleDraftItems[Number(pIdx)]) editSaleDraftItems[Number(pIdx)].price = Math.max(0, Number(el.value || 0)); });
         document.addEventListener('change', function (ev) {
-          if (ev.target.id === 'logo-file' && ev.target.files[0]) { var r = new FileReader(); r.onload = function (e) { state.settings.logo = e.target.result; save(); renderAll(); }; r.readAsDataURL(ev.target.files[0]); }
-          else if (ev.target.id === 'json-file' && ev.target.files[0]) { var jr = new FileReader(); jr.onload = function (e) { try { state = Object.assign({}, state, JSON.parse(e.target.result)); save(); renderAll(); toast('تمت الاستعادة'); } catch (err) { toast('ملف غير صالح', 'err'); } }; jr.readAsText(ev.target.files[0]); }
+          var id = ev.target.id;
+          if (id === 'rep-range' || id === 'rep-from' || id === 'rep-to') renderReports();
+          else if (id === 'logo-file' && ev.target.files[0]) { var r = new FileReader(); r.onload = function (e) { state.settings.logo = e.target.result; save(); renderAll(); }; r.readAsDataURL(ev.target.files[0]); }
+          else if (id === 'json-file' && ev.target.files[0]) { var jr = new FileReader(); jr.onload = function (e) { try { state = Object.assign({}, state, JSON.parse(e.target.result)); save(); renderAll(); toast('تمت الاستعادة'); } catch (err) { toast('ملف غير صالح', 'err'); } }; jr.readAsText(ev.target.files[0]); }
         });
       });
     })();
